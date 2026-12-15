@@ -1,0 +1,6 @@
+{
+  "name": "QuantForge Terminal — Pine Script Strategy Backtester",
+  "description": "Institutional trading terminal for backtesting Pine Script strategies on uploaded OHLCV candle CSV data with interactive charts, TP/SL boxes, equity curve, and trade ledger.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
