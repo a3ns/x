@@ -9,9 +9,8 @@ interface ChromeSparkleProps {
 }
 
 /**
- * Reusable Y2K metallic 4-point chrome sparkle accent SVG.
- * Uses pure inline SVG gradients (GitHub Pages compatible) and respects prefers-reduced-motion.
- * Place only on hero/header corners, modal headers, or section dividers—never inside dense data cells.
+ * Luminous chromatic 4-point accent star SVG tuned to Ethereal Void (solar core -> magenta -> violet).
+ * Uses pure inline SVG gradients and respects prefers-reduced-motion.
  */
 export function ChromeSparkle({
   size = 16,
@@ -21,8 +20,8 @@ export function ChromeSparkle({
   subtle = false,
 }: ChromeSparkleProps) {
   const uid = useId().replace(/:/g, '');
-  const gradMain = `chrome-sparkle-main-${uid}`;
-  const gradGlint = `chrome-sparkle-glint-${uid}`;
+  const gradMain = `void-sparkle-main-${uid}`;
+  const gradGlint = `void-sparkle-glint-${uid}`;
 
   return (
     <svg
@@ -34,41 +33,38 @@ export function ChromeSparkle({
       aria-hidden="true"
       className={`pointer-events-none shrink-0 select-none ${
         animate ? 'chrome-sparkle-float' : ''
-      } ${subtle ? 'opacity-65' : 'opacity-95'} ${className}`}
+      } ${subtle ? 'opacity-70' : 'opacity-95'} ${className}`}
       style={delay ? { animationDelay: delay } : undefined}
     >
       <defs>
         <linearGradient id={gradMain} x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="32%" stopColor="#E6ECF5" />
-          <stop offset="56%" stopColor="#9FB0C7" />
-          <stop offset="82%" stopColor="#2B4670" />
-          <stop offset="100%" stopColor="#E6ECF5" />
+          <stop offset="28%" stopColor="#FFE5B4" />
+          <stop offset="56%" stopColor="#FF9E44" />
+          <stop offset="82%" stopColor="#D946EF" />
+          <stop offset="100%" stopColor="#7C3AED" />
         </linearGradient>
         <radialGradient id={gradGlint} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-          <stop offset="45%" stopColor="#E6ECF5" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#2B4670" stopOpacity="0" />
+          <stop offset="0%" stopColor="#FFE5B4" stopOpacity="0.95" />
+          <stop offset="45%" stopColor="#D946EF" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Soft center bloom */}
       <circle cx="16" cy="16" r="10" fill={`url(#${gradGlint})`} />
 
-      {/* Outer Y2K sharp 4-point chrome star */}
       <path
         d="M16 1C16.9 9.5 22.5 15.1 31 16C22.5 16.9 16.9 22.5 16 31C15.1 22.5 9.5 16.9 1 16C9.5 15.1 15.1 9.5 16 1Z"
         fill={`url(#${gradMain})`}
         stroke="#FFFFFF"
-        strokeOpacity="0.55"
+        strokeOpacity="0.58"
         strokeWidth="0.6"
       />
 
-      {/* Crisp hairline specular facet cross */}
       <path
         d="M16 4V28M4 16H28"
-        stroke="#FFFFFF"
-        strokeOpacity="0.6"
+        stroke="#FFF8ED"
+        strokeOpacity="0.65"
         strokeWidth="0.45"
         strokeLinecap="round"
       />

@@ -480,7 +480,7 @@ export function GoogleDriveImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#04060B]/82 backdrop-blur-[6px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#050408]/82 backdrop-blur-[6px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drive-import-title"
@@ -488,11 +488,11 @@ export function GoogleDriveImportModal({
     >
       <div className="w-full max-w-2xl chrome-glass-strong rounded-xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-4 py-3 border-b border-[#9FB0C7]/20 flex items-center justify-between gap-3 bg-[#0D1422]/72">
+        <div className="px-4 py-3 border-b border-[#B8AED0]/20 flex items-center justify-between gap-3 bg-[#120E1E]/72">
           <div className="flex items-center gap-2 min-w-0">
-            <CloudDownload className="w-4 h-4 text-[#7DD3FC] shrink-0" />
-            <h2 id="drive-import-title" className="text-sm font-semibold text-[#F4F7FB] truncate">
-              Import CSV from Google Drive into Project <code className="text-[#7DD3FC]">data/</code>
+            <CloudDownload className="w-4 h-4 text-[#D946EF] shrink-0" />
+            <h2 id="drive-import-title" className="text-sm font-semibold text-[#F8F4FF] truncate">
+              Import CSV from Google Drive into Project <code className="text-[#D946EF]">data/</code>
             </h2>
             <ChromeSparkle size={11} subtle delay="-1.4s" />
           </div>
@@ -501,14 +501,14 @@ export function GoogleDriveImportModal({
             onClick={onClose}
             disabled={isImporting}
             aria-label="Close Google Drive Importer"
-            className="text-[#A9B7CC] hover:text-[#F4F7FB] disabled:opacity-40 cursor-pointer"
+            className="text-[#A79FB8] hover:text-[#F8F4FF] disabled:opacity-40 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Connection Mode Tabs: Google Account Sign-In OR Share Link (No Popup) */}
-        <div className="px-4 pt-3 border-b border-[#9FB0C7]/18 bg-[#090E18]/48 flex items-center gap-2">
+        <div className="px-4 pt-3 border-b border-[#B8AED0]/18 bg-[#0D0A14]/48 flex items-center gap-2">
           <button
             type="button"
             disabled={isImporting}
@@ -520,8 +520,8 @@ export function GoogleDriveImportModal({
             data-testid="drive-mode-account-tab"
             className={`px-3 py-1.5 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
               importMode === 'account'
-                ? 'border-[#E6ECF5] text-[#F4F7FB]'
-                : 'border-transparent text-[#8696AD] hover:text-[#DCE4F0]'
+                ? 'border-[#F2E9FF] text-[#F8F4FF]'
+                : 'border-transparent text-[#968CAD] hover:text-[#E4DCF0]'
             }`}
           >
             Google Account (Private Files)
@@ -537,8 +537,8 @@ export function GoogleDriveImportModal({
             data-testid="drive-mode-link-tab"
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
               importMode === 'link'
-                ? 'border-[#7DD3FC] text-[#7DD3FC]'
-                : 'border-transparent text-[#8696AD] hover:text-[#DCE4F0]'
+                ? 'border-[#D946EF] text-[#D946EF]'
+                : 'border-transparent text-[#968CAD] hover:text-[#E4DCF0]'
             }`}
           >
             <Link2 className="w-3.5 h-3.5" />
@@ -549,14 +549,14 @@ export function GoogleDriveImportModal({
         {/* Body */}
         <div className="p-4 overflow-y-auto space-y-4">
           {!projectDataAvailable && (
-            <div className="rounded-lg border border-[#FBBF24]/45 bg-[#FBBF24]/10 p-3 text-xs text-[#FBBF24] flex items-start gap-2">
+            <div className="rounded-lg border border-[#FF9E44]/45 bg-[#FF9E44]/10 p-3 text-xs text-[#FF9E44] flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 Google Drive server import requires the local backend (
-                <code className="text-[#F4F7FB]">npm run dev</code> or{' '}
-                <code className="text-[#F4F7FB]">npm start</code>). On static hosting like GitHub
-                Pages, use <strong className="text-[#F4F7FB]">Upload CSV</strong> or{' '}
-                <strong className="text-[#F4F7FB]">Open PC Folder</strong> to load files directly in
+                <code className="text-[#F8F4FF]">npm run dev</code> or{' '}
+                <code className="text-[#F8F4FF]">npm start</code>). On static hosting like GitHub
+                Pages, use <strong className="text-[#F8F4FF]">Upload CSV</strong> or{' '}
+                <strong className="text-[#F8F4FF]">Open PC Folder</strong> to load files directly in
                 your browser.
               </div>
             </div>
@@ -564,20 +564,20 @@ export function GoogleDriveImportModal({
 
           {importMode === 'link' ? (
             <div className="space-y-3">
-              <div className="rounded-lg border border-[#7DD3FC]/35 bg-[#7DD3FC]/8 p-3 text-xs text-[#A9B7CC] space-y-1.5">
-                <div className="font-semibold text-[#F4F7FB]">
+              <div className="rounded-lg border border-[#D946EF]/35 bg-[#D946EF]/8 p-3 text-xs text-[#A79FB8] space-y-1.5">
+                <div className="font-semibold text-[#F8F4FF]">
                   Works in Preview without any Sign-In Popup
                 </div>
-                <p className="text-[11px] text-[#DCE4F0]/85 leading-relaxed">
-                  In Google Drive, right-click your CSV file → <strong className="text-[#F4F7FB]">Share</strong> → set access to{' '}
-                  <strong className="text-[#7DD3FC]">Anyone with the link</strong>, copy the link, and paste it below. The server streams the file straight into <code className="text-[#7DD3FC]">data/</code>.
+                <p className="text-[11px] text-[#E4DCF0]/85 leading-relaxed">
+                  In Google Drive, right-click your CSV file → <strong className="text-[#F8F4FF]">Share</strong> → set access to{' '}
+                  <strong className="text-[#D946EF]">Anyone with the link</strong>, copy the link, and paste it below. The server streams the file straight into <code className="text-[#D946EF]">data/</code>.
                 </p>
               </div>
 
               <div>
                 <label
                   htmlFor="drive-share-link-input"
-                  className="block text-[11px] font-medium text-[#DCE4F0] mb-1"
+                  className="block text-[11px] font-medium text-[#E4DCF0] mb-1"
                 >
                   Google Drive Share Link or File ID
                 </label>
@@ -598,16 +598,16 @@ export function GoogleDriveImportModal({
                   }}
                   placeholder="https://drive.google.com/file/d/1AbC.../view?usp=sharing"
                   data-testid="drive-share-link-input"
-                  className="w-full px-3 py-2 rounded-lg chrome-surface-inset text-xs font-mono-tabular text-[#F4F7FB] placeholder:text-[#8091A8] focus:outline-none focus:border-[#7DD3FC] disabled:opacity-60"
+                  className="w-full px-3 py-2 rounded-lg chrome-surface-inset text-xs font-mono-tabular text-[#F8F4FF] placeholder:text-[#8E84A3] focus:outline-none focus:border-[#D946EF] disabled:opacity-60"
                 />
                 {driveLinkInput.trim() && (
                   <div className="mt-1 text-[10px] font-mono-tabular">
                     {parsedLinkFileId ? (
-                      <span className="text-[#7DD3FC]">
+                      <span className="text-[#D946EF]">
                         Detected Drive File ID: {parsedLinkFileId}
                       </span>
                     ) : (
-                      <span className="text-[#FB7185]">
+                      <span className="text-[#FF2A85]">
                         Could not detect a valid Google Drive file ID in this link.
                       </span>
                     )}
@@ -619,9 +619,9 @@ export function GoogleDriveImportModal({
                 <div>
                   <label
                     htmlFor="drive-link-target-filename"
-                    className="block text-[11px] font-medium text-[#DCE4F0] mb-1"
+                    className="block text-[11px] font-medium text-[#E4DCF0] mb-1"
                   >
-                    Save As inside <code className="text-[#7DD3FC]">data/</code>
+                    Save As inside <code className="text-[#D946EF]">data/</code>
                   </label>
                   <input
                     id="drive-link-target-filename"
@@ -639,14 +639,14 @@ export function GoogleDriveImportModal({
                     }}
                     placeholder="USDJPY_1Sec_2021_2026.csv"
                     data-testid="drive-link-target-input"
-                    className="w-full px-2.5 py-1.5 rounded-lg chrome-surface-inset text-xs font-mono-tabular text-[#F4F7FB] placeholder:text-[#8091A8] focus:outline-none focus:border-[#E6ECF5] disabled:opacity-60"
+                    className="w-full px-2.5 py-1.5 rounded-lg chrome-surface-inset text-xs font-mono-tabular text-[#F8F4FF] placeholder:text-[#8E84A3] focus:outline-none focus:border-[#F2E9FF] disabled:opacity-60"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="drive-link-base-timeframe"
-                    className="block text-[11px] font-medium text-[#DCE4F0] mb-1"
+                    className="block text-[11px] font-medium text-[#E4DCF0] mb-1"
                   >
                     Candle Timeframe (Optional)
                   </label>
@@ -655,7 +655,7 @@ export function GoogleDriveImportModal({
                     value={selectedTimeframe}
                     disabled={isImporting}
                     onChange={(e) => setSelectedTimeframe(e.target.value as TimeframeId | '')}
-                    className="w-full px-2.5 py-1.5 rounded-lg chrome-surface-inset text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5] disabled:opacity-60 cursor-pointer"
+                    className="w-full px-2.5 py-1.5 rounded-lg chrome-surface-inset text-xs font-mono-tabular text-[#F8F4FF] focus:outline-none focus:border-[#F2E9FF] disabled:opacity-60 cursor-pointer"
                   >
                     <option value="">Auto-detect when loaded</option>
                     {TIMEFRAME_OPTIONS.map((opt) => (
@@ -667,49 +667,49 @@ export function GoogleDriveImportModal({
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-[#A9B7CC] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-[#A79FB8] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={autoLoadAfterSave}
                   disabled={isImporting}
                   onChange={(e) => setAutoLoadAfterSave(e.target.checked)}
-                  className="rounded border-[#9FB0C7]/28 bg-[#090E18] accent-[#7DD3FC]"
+                  className="rounded border-[#B8AED0]/28 bg-[#0D0A14] accent-[#D946EF]"
                 />
-                <span>Load into QuantForge Terminal immediately after saving to data/</span>
+                <span>Load into DOEPU immediately after saving to data/</span>
               </label>
             </div>
           ) : isCheckingAuth ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-[#8696AD]">
-              <Loader2 className="w-5 h-5 animate-spin text-[#E6ECF5]" />
+            <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-[#968CAD]">
+              <Loader2 className="w-5 h-5 animate-spin text-[#F2E9FF]" />
               <span>Checking Google Drive connection...</span>
             </div>
           ) : needsAuth ? (
             <div className="rounded-xl chrome-surface-inset p-5 flex flex-col items-center text-center gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-[#2B4670]/32 border border-[#9FB0C7]/45 flex items-center justify-center shadow-[0_0_20px_rgba(159,176,199,0.22)]">
-                <FolderGit2 className="w-5 h-5 text-[#E6ECF5]" />
+              <div className="w-11 h-11 rounded-full bg-[#7C3AED]/32 border border-[#B8AED0]/45 flex items-center justify-center shadow-[0_0_20px_rgba(184, 174, 208,0.22)]">
+                <FolderGit2 className="w-5 h-5 text-[#F2E9FF]" />
               </div>
               <div className="space-y-1.5 max-w-md">
-                <h3 className="text-sm font-semibold text-[#F4F7FB]">Connect Google Drive</h3>
-                <p className="text-xs text-[#A9B7CC] leading-relaxed">
+                <h3 className="text-sm font-semibold text-[#F8F4FF]">Connect Google Drive</h3>
+                <p className="text-xs text-[#A79FB8] leading-relaxed">
                   Google does not allow third-party apps to sign in with a Gmail password directly.
                   Use Google Sign-In below (with read-only permission) or switch to{' '}
-                  <strong className="text-[#7DD3FC]">Drive Share Link (No Popup)</strong> above.
+                  <strong className="text-[#D946EF]">Drive Share Link (No Popup)</strong> above.
                 </p>
               </div>
 
               {isEmbeddedIframe && (
-                <div className="w-full max-w-md rounded-lg border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-2.5 text-[11px] text-[#FBBF24] text-left space-y-2">
+                <div className="w-full max-w-md rounded-lg border border-[#FF9E44]/40 bg-[#FF9E44]/10 p-2.5 text-[11px] text-[#FF9E44] text-left space-y-2">
                   <div>
                     You are viewing the app inside an embedded preview frame where browsers often
                     block sign-in popups. Open the app in a full browser tab to sign in, or use the{' '}
-                    <strong className="text-[#F4F7FB]">Drive Share Link</strong> tab.
+                    <strong className="text-[#F8F4FF]">Drive Share Link</strong> tab.
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={typeof window !== 'undefined' ? window.location.href : '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#FBBF24] hover:bg-[#F59E0B] text-[#06090F] font-semibold"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#FF9E44] hover:bg-[#FF8A24] text-[#08070B] font-semibold"
                     >
                       <ExternalLink className="w-3 h-3" />
                       <span>Open App in Full Tab</span>
@@ -717,7 +717,7 @@ export function GoogleDriveImportModal({
                     <button
                       type="button"
                       onClick={() => setImportMode('link')}
-                      className="btn-chrome-secondary px-2.5 py-1 rounded border-[#7DD3FC]/45 text-[#7DD3FC] font-medium cursor-pointer"
+                      className="btn-chrome-secondary px-2.5 py-1 rounded border-[#D946EF]/45 text-[#D946EF] font-medium cursor-pointer"
                     >
                       Use Share Link Instead
                     </button>
@@ -726,7 +726,7 @@ export function GoogleDriveImportModal({
               )}
 
               {authNotice && (
-                <div className="w-full max-w-md rounded-lg border border-[#FB7185]/55 bg-[#FB7185]/10 p-2.5 text-xs text-[#FB7185]">
+                <div className="w-full max-w-md rounded-lg border border-[#FF2A85]/55 bg-[#FF2A85]/10 p-2.5 text-xs text-[#FF2A85]">
                   {authNotice}
                 </div>
               )}
@@ -788,17 +788,17 @@ export function GoogleDriveImportModal({
               {/* Account Bar & Search */}
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg chrome-surface-inset px-3 py-2">
                 <div className="flex items-center gap-2 text-xs min-w-0">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
-                  <span className="text-[#A9B7CC] truncate">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D946EF] shrink-0" />
+                  <span className="text-[#A79FB8] truncate">
                     Connected as{' '}
-                    <strong className="text-[#F4F7FB]">{user?.email ?? 'Google Drive User'}</strong>
+                    <strong className="text-[#F8F4FF]">{user?.email ?? 'Google Drive User'}</strong>
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
                   disabled={isImporting}
-                  className="flex items-center gap-1 text-[11px] text-[#8696AD] hover:text-[#F4F7FB] disabled:opacity-40 cursor-pointer"
+                  className="flex items-center gap-1 text-[11px] text-[#968CAD] hover:text-[#F8F4FF] disabled:opacity-40 cursor-pointer"
                 >
                   <LogOut className="w-3 h-3" />
                   <span>Disconnect</span>
@@ -814,13 +814,13 @@ export function GoogleDriveImportModal({
                 className="flex items-center gap-2"
               >
                 <div className="relative flex-1">
-                  <Search className="w-3.5 h-3.5 text-[#8696AD] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#968CAD] absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
                     placeholder="Search CSV files in your Google Drive (e.g. USDJPY)..."
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg chrome-surface-inset text-xs text-[#F4F7FB] placeholder:text-[#8091A8] focus:outline-none focus:border-[#E6ECF5]"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg chrome-surface-inset text-xs text-[#F8F4FF] placeholder:text-[#8E84A3] focus:outline-none focus:border-[#F2E9FF]"
                   />
                 </div>
                 <button
@@ -844,24 +844,24 @@ export function GoogleDriveImportModal({
               </form>
 
               {filesError && (
-                <div className="rounded-lg border border-[#FB7185]/55 bg-[#FB7185]/10 p-2.5 text-xs text-[#FB7185]">
+                <div className="rounded-lg border border-[#FF2A85]/55 bg-[#FF2A85]/10 p-2.5 text-xs text-[#FF2A85]">
                   {filesError}
                 </div>
               )}
 
               {/* Drive File List */}
-              <div className="rounded-lg chrome-surface-inset max-h-56 overflow-y-auto divide-y divide-[#9FB0C7]/12">
+              <div className="rounded-lg chrome-surface-inset max-h-56 overflow-y-auto divide-y divide-[#B8AED0]/12">
                 {isLoadingFiles ? (
                   <div className="p-3 space-y-2">
                     {[1, 2, 3].map((row) => (
                       <div
                         key={row}
-                        className="h-10 rounded-md bg-[#0D1422]/85 animate-pulse border border-[#9FB0C7]/15"
+                        className="h-10 rounded-md bg-[#120E1E]/85 animate-pulse border border-[#B8AED0]/15"
                       />
                     ))}
                   </div>
                 ) : driveFiles.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-[#8696AD]">
+                  <div className="p-6 text-center text-xs text-[#968CAD]">
                     No CSV or TXT candle files found in Google Drive
                     {searchText ? ` matching "${searchText}"` : ''}.
                   </div>
@@ -877,21 +877,21 @@ export function GoogleDriveImportModal({
                         data-testid={`drive-file-row-${file.id}`}
                         className={`w-full text-left px-3 py-2 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#2B4670]/36 border-l-2 border-l-[#E6ECF5]'
-                            : 'hover:bg-[#2B4670]/28'
+                            ? 'bg-[#7C3AED]/36 border-l-2 border-l-[#F2E9FF]'
+                            : 'hover:bg-[#7C3AED]/28'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <FileSpreadsheet
                             className={`w-4 h-4 shrink-0 ${
-                              isSelected ? 'text-[#7DD3FC]' : 'text-[#8696AD]'
+                              isSelected ? 'text-[#D946EF]' : 'text-[#968CAD]'
                             }`}
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-medium text-[#F4F7FB] truncate">
+                            <div className="text-xs font-medium text-[#F8F4FF] truncate">
                               {file.name}
                             </div>
-                            <div className="text-[10px] font-mono-tabular text-[#8696AD]">
+                            <div className="text-[10px] font-mono-tabular text-[#968CAD]">
                               {file.sizeBytes > 0
                                 ? formatBytesCompact(file.sizeBytes)
                                 : 'Size unknown'}
@@ -905,7 +905,7 @@ export function GoogleDriveImportModal({
                           className={`text-[10px] font-medium px-2 py-0.5 rounded shrink-0 ${
                             isSelected
                               ? 'chrome-tab-active'
-                              : 'bg-[#090E18] text-[#A9B7CC] border border-[#9FB0C7]/18'
+                              : 'bg-[#0D0A14] text-[#A79FB8] border border-[#B8AED0]/18'
                           }`}
                         >
                           {isSelected ? 'Selected' : 'Select'}
@@ -918,14 +918,14 @@ export function GoogleDriveImportModal({
 
               {/* Save Options for Selected Drive File */}
               {selectedFile && (
-                <div className="rounded-lg border border-[#7DD3FC]/40 chrome-surface-inset p-3 space-y-3">
+                <div className="rounded-lg border border-[#D946EF]/40 chrome-surface-inset p-3 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label
                         htmlFor="drive-target-filename"
-                        className="block text-[11px] font-medium text-[#DCE4F0] mb-1"
+                        className="block text-[11px] font-medium text-[#E4DCF0] mb-1"
                       >
-                        Save As inside <code className="text-[#7DD3FC]">data/</code>
+                        Save As inside <code className="text-[#D946EF]">data/</code>
                       </label>
                       <input
                         id="drive-target-filename"
@@ -936,14 +936,14 @@ export function GoogleDriveImportModal({
                           setTargetName(e.target.value);
                           setPendingOverwriteConfirm(null);
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#090E18]/88 border border-[#9FB0C7]/22 text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5] disabled:opacity-60"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0A14]/88 border border-[#B8AED0]/22 text-xs font-mono-tabular text-[#F8F4FF] focus:outline-none focus:border-[#F2E9FF] disabled:opacity-60"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="drive-base-timeframe"
-                        className="block text-[11px] font-medium text-[#DCE4F0] mb-1"
+                        className="block text-[11px] font-medium text-[#E4DCF0] mb-1"
                       >
                         Candle Timeframe (Optional)
                       </label>
@@ -952,7 +952,7 @@ export function GoogleDriveImportModal({
                         value={selectedTimeframe}
                         disabled={isImporting}
                         onChange={(e) => setSelectedTimeframe(e.target.value as TimeframeId | '')}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#090E18]/88 border border-[#9FB0C7]/22 text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5] disabled:opacity-60 cursor-pointer"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0A14]/88 border border-[#B8AED0]/22 text-xs font-mono-tabular text-[#F8F4FF] focus:outline-none focus:border-[#F2E9FF] disabled:opacity-60 cursor-pointer"
                       >
                         <option value="">Auto-detect when loaded</option>
                         {TIMEFRAME_OPTIONS.map((opt) => (
@@ -964,15 +964,15 @@ export function GoogleDriveImportModal({
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2 text-xs text-[#A9B7CC] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#A79FB8] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={autoLoadAfterSave}
                       disabled={isImporting}
                       onChange={(e) => setAutoLoadAfterSave(e.target.checked)}
-                      className="rounded border-[#9FB0C7]/28 bg-[#090E18] accent-[#7DD3FC]"
+                      className="rounded border-[#B8AED0]/28 bg-[#0D0A14] accent-[#D946EF]"
                     />
-                    <span>Load into QuantForge Terminal immediately after saving to data/</span>
+                    <span>Load into DOEPU immediately after saving to data/</span>
                   </label>
                 </div>
               )}
@@ -982,13 +982,13 @@ export function GoogleDriveImportModal({
           {/* Shared Overwrite Confirmation, Error, and Streaming Progress */}
           {pendingOverwriteConfirm && (
             <div
-              className="rounded-lg border border-[#FBBF24]/55 bg-[#FBBF24]/10 p-3 space-y-2"
+              className="rounded-lg border border-[#FF9E44]/55 bg-[#FF9E44]/10 p-3 space-y-2"
               role="alert"
             >
-              <div className="text-xs text-[#FBBF24] font-medium flex items-start gap-2">
+              <div className="text-xs text-[#FF9E44] font-medium flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
-                  <code className="text-[#F4F7FB]">data/{pendingOverwriteConfirm.name}</code> already
+                  <code className="text-[#F8F4FF]">data/{pendingOverwriteConfirm.name}</code> already
                   exists ({formatBytesCompact(pendingOverwriteConfirm.existingSizeBytes)}).
                   Overwrite this project file with the Google Drive file?
                 </span>
@@ -1004,7 +1004,7 @@ export function GoogleDriveImportModal({
                 <button
                   type="button"
                   onClick={() => handleConfirmSave(true)}
-                  className="px-3 py-1 rounded bg-[#FBBF24] hover:bg-[#F59E0B] text-[#06090F] text-[11px] font-semibold cursor-pointer"
+                  className="px-3 py-1 rounded bg-[#FF9E44] hover:bg-[#FF8A24] text-[#08070B] text-[11px] font-semibold cursor-pointer"
                 >
                   Confirm Overwrite
                 </button>
@@ -1013,7 +1013,7 @@ export function GoogleDriveImportModal({
           )}
 
           {displayImportError && (
-            <div className="rounded-lg border border-[#FB7185]/55 bg-[#FB7185]/10 p-2.5 text-xs text-[#FB7185] space-y-2">
+            <div className="rounded-lg border border-[#FF2A85]/55 bg-[#FF2A85]/10 p-2.5 text-xs text-[#FF2A85] space-y-2">
               <div>{displayImportError}</div>
               {hitCloudLimit && canSubmitDirectStream && (
                 <div>
@@ -1031,9 +1031,9 @@ export function GoogleDriveImportModal({
 
           {isImporting && importProgress && (
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#DCE4F0]">
+              <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#E4DCF0]">
                 <span>Streaming from Google Drive into data/...</span>
-                <span className="text-[#7DD3FC]">
+                <span className="text-[#D946EF]">
                   {formatBytesCompact(importProgress.bytesWritten)}
                   {importProgress.totalBytes > 0
                     ? ` / ${formatBytesCompact(importProgress.totalBytes)}`
@@ -1041,7 +1041,7 @@ export function GoogleDriveImportModal({
                   {importProgress.pct !== null ? ` (${importProgress.pct}%)` : ''}
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#090E18] overflow-hidden border border-[#9FB0C7]/18">
+              <div className="w-full h-2 rounded-full bg-[#0D0A14] overflow-hidden border border-[#B8AED0]/18">
                 <div
                   className="h-full chrome-progress-fill transition-all duration-150"
                   style={{
@@ -1054,12 +1054,12 @@ export function GoogleDriveImportModal({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-[#9FB0C7]/18 bg-[#0D1422]/72 flex flex-wrap items-center justify-end gap-2">
+        <div className="px-4 py-3 border-t border-[#B8AED0]/18 bg-[#120E1E]/72 flex flex-wrap items-center justify-end gap-2">
           {isImporting ? (
             <button
               type="button"
               onClick={handleCancelImport}
-              className="px-3.5 py-1.5 rounded-lg bg-[#FB7185]/16 border border-[#FB7185]/60 text-xs font-medium text-[#FB7185] hover:bg-[#FB7185]/26 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-[#FF2A85]/16 border border-[#FF2A85]/60 text-xs font-medium text-[#FF2A85] hover:bg-[#FF2A85]/26 cursor-pointer"
             >
               Cancel Download
             </button>
@@ -1083,12 +1083,12 @@ export function GoogleDriveImportModal({
                   onClick={() => void handleStreamDirect()}
                   data-testid="drive-stream-direct-btn"
                   title="Stream 8 MB slices directly from Google Drive (supports 7+ GB files in Preview without filling container storage)"
-                  className="btn-chrome-secondary flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-[#9FB0C7]/55 disabled:opacity-50 text-xs font-semibold cursor-pointer"
+                  className="btn-chrome-secondary flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border-[#B8AED0]/55 disabled:opacity-50 text-xs font-semibold cursor-pointer"
                 >
                   {isProbingDirect ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <CloudDownload className="w-3.5 h-3.5 text-[#E6ECF5]" />
+                    <CloudDownload className="w-3.5 h-3.5 text-[#F2E9FF]" />
                   )}
                   <span>
                     {isProbingDirect ? 'Inspecting Drive File...' : 'Stream Directly (7+ GB Safe)'}

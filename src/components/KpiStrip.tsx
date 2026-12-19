@@ -22,56 +22,56 @@ export function KpiStrip({ metrics }: KpiStripProps) {
       label: 'Net Profit',
       value: `${netPositive ? '+' : ''}${metrics.netProfit.toFixed(2)}`,
       sub: `${netPositive ? '+' : ''}${metrics.netProfitPercent.toFixed(2)}%`,
-      color: netPositive ? 'text-[#C2EBFF] chrome-metric-glow' : 'text-[#FB7185]',
+      color: netPositive ? 'text-[#FFE5B4] chrome-metric-glow' : 'text-[#FF2A85]',
       icon: netPositive ? TrendingUp : TrendingDown,
-      iconColor: netPositive ? 'text-[#7DD3FC]' : 'text-[#FB7185]',
+      iconColor: netPositive ? 'text-[#FF9E44]' : 'text-[#FF2A85]',
       featured: true,
     },
     {
       label: 'Win Rate',
       value: `${metrics.winRate.toFixed(1)}%`,
       sub: `${metrics.winningTrades.toLocaleString()}W / ${metrics.losingTrades.toLocaleString()}L`,
-      color: metrics.winRate >= 50 ? 'text-[#F4F7FB] chrome-metric-glow' : 'text-[#E6ECF5]',
+      color: metrics.winRate >= 50 ? 'text-[#F8F4FF] chrome-metric-glow' : 'text-[#E4DCF0]',
       icon: Award,
-      iconColor: 'text-[#E6ECF5]',
+      iconColor: 'text-[#D946EF]',
     },
     {
       label: 'Buy / Sell Trades',
       value: `${metrics.longTrades.toLocaleString()} / ${metrics.shortTrades.toLocaleString()}`,
       sub: `B ${metrics.longWinRate.toFixed(0)}% · S ${metrics.shortWinRate.toFixed(0)}%`,
-      color: 'text-[#F4F7FB]',
+      color: 'text-[#F8F4FF]',
       icon: BarChart3,
-      iconColor: 'text-[#7DD3FC]',
+      iconColor: 'text-[#9D4EDD]',
     },
     {
       label: 'Wins / Losses',
       value: `${metrics.winningTrades.toLocaleString()} / ${metrics.losingTrades.toLocaleString()}`,
       sub: `Streak ${metrics.maxConsecutiveWins}W · ${metrics.maxConsecutiveLosses}L`,
-      color: 'text-[#F4F7FB]',
+      color: 'text-[#F8F4FF]',
       icon: BarChart3,
-      iconColor: 'text-[#9FB0C7]',
+      iconColor: 'text-[#A79FB8]',
     },
     {
       label: 'Profit Factor',
       value: metrics.profitFactor.toFixed(2),
       sub: `Exp ${metrics.expectancy >= 0 ? '+' : ''}${metrics.expectancy.toFixed(2)}`,
-      color: pfPositive ? 'text-[#E6ECF5] chrome-metric-glow' : 'text-[#FB7185]',
+      color: pfPositive ? 'text-[#FFE5B4] chrome-metric-glow' : 'text-[#FF2A85]',
       icon: Scale,
-      iconColor: pfPositive ? 'text-[#9FB0C7]' : 'text-[#FB7185]',
+      iconColor: pfPositive ? 'text-[#FF9E44]' : 'text-[#FF2A85]',
     },
     {
       label: 'Max DD / Sharpe',
       value: `-${metrics.maxDrawdownPercent.toFixed(2)}%`,
       sub: `SR ${metrics.sharpeRatio.toFixed(2)}`,
-      color: 'text-[#A9B7CC]',
+      color: 'text-[#E4DCF0]',
       icon: Activity,
-      iconColor: 'text-[#8696AD]',
+      iconColor: 'text-[#968CAD]',
     },
   ];
 
   return (
     <div
-      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 shrink-0"
+      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 shrink-0 void-reveal"
       data-testid="kpi-strip"
     >
       {items.map((item) => {
@@ -79,7 +79,7 @@ export function KpiStrip({ metrics }: KpiStripProps) {
         return (
           <div
             key={item.label}
-            className="chrome-glass rounded-xl px-3 py-2 flex flex-col justify-between min-w-0 overflow-hidden transition-colors hover:bg-[#192640]/80"
+            className="chrome-glass void-kpi-card rounded-xl px-3 py-2 flex flex-col justify-between min-w-0 overflow-hidden"
           >
             {item.featured && (
               <ChromeSparkle
@@ -90,7 +90,7 @@ export function KpiStrip({ metrics }: KpiStripProps) {
               />
             )}
             <div className="flex items-center justify-between gap-1.5 pr-1">
-              <span className="text-[10px] font-medium text-[#A9B7CC] tracking-tight truncate">
+              <span className="text-[10px] font-medium text-[#A79FB8] tracking-tight truncate">
                 {item.label}
               </span>
               <Icon className={`w-3 h-3 shrink-0 opacity-90 ${item.iconColor}`} />
@@ -102,7 +102,7 @@ export function KpiStrip({ metrics }: KpiStripProps) {
                 {item.value}
               </span>
               <span
-                className="text-[10px] text-[#8696AD] font-mono-tabular truncate min-w-0 text-right"
+                className="text-[10px] text-[#968CAD] font-mono-tabular truncate min-w-0 text-right"
                 title={item.sub}
               >
                 {item.sub}

@@ -62,18 +62,18 @@ export function TimeframeSelector({
             ? `Strategy & Chart TF (${value}) · ${activeTicksPerBar.toLocaleString()} × ${sourceTimeframe} live ticks per bar`
             : `Chart & Backtest Timeframe (${value}) · Source data: ${effectiveMinTf}`
         }
-        className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 py-1 rounded-md disabled:opacity-50 text-[11px] font-mono-tabular font-semibold text-[#F4F7FB] whitespace-nowrap shrink-0 cursor-pointer"
+        className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 py-1 rounded-md disabled:opacity-50 text-[11px] font-mono-tabular font-semibold text-[#F8F4FF] whitespace-nowrap shrink-0 cursor-pointer"
       >
-        <Clock className="w-3 h-3 text-[#E6ECF5]" />
+        <Clock className="w-3 h-3 text-[#F2E9FF]" />
         <span>{value}</span>
         {sourceTimeframe !== value && (
-          <span className="text-[10px] font-normal text-[#7DD3FC]">
+          <span className="text-[10px] font-normal text-[#D946EF]">
             {activeTicksPerBar !== null
               ? `(${activeTicksPerBar.toLocaleString()}× ${sourceTimeframe})`
               : `(${sourceTimeframe})`}
           </span>
         )}
-        <ChevronDown className="w-3 h-3 text-[#A9B7CC]" />
+        <ChevronDown className="w-3 h-3 text-[#A79FB8]" />
       </button>
 
       {open && (
@@ -83,12 +83,12 @@ export function TimeframeSelector({
           aria-label="Select Chart and Strategy Timeframe"
           data-testid="timeframe-selector-menu"
         >
-          <div className="border-b border-[rgba(159,176,199,0.2)] pb-1.5 space-y-0.5">
+          <div className="border-b border-[rgba(184, 174, 208,0.2)] pb-1.5 space-y-0.5">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-[#F4F7FB]">Chart &amp; Strategy Timeframe</span>
-              <span className="text-[#7DD3FC] font-mono-tabular">File: {effectiveMinTf}</span>
+              <span className="font-semibold text-[#F8F4FF]">Chart &amp; Strategy Timeframe</span>
+              <span className="text-[#D946EF] font-mono-tabular">File: {effectiveMinTf}</span>
             </div>
-            <p className="text-[10px] text-[#A9B7CC] leading-snug">
+            <p className="text-[10px] text-[#A79FB8] leading-snug">
               Pick any TF ≥ {effectiveMinTf} to chart and backtest.
             </p>
           </div>
@@ -97,7 +97,7 @@ export function TimeframeSelector({
             const items = TIMEFRAME_OPTIONS.filter((t) => t.group === grp);
             return (
               <div key={grp} className="space-y-1">
-                <div className="text-[10px] font-medium text-[#A9B7CC]">{grp}</div>
+                <div className="text-[10px] font-medium text-[#A79FB8]">{grp}</div>
                 <div className="grid grid-cols-4 gap-1">
                   {items.map((opt) => {
                     const allowed = canAggregateTo(effectiveMinTf, opt.id);
@@ -128,8 +128,8 @@ export function TimeframeSelector({
                           isSelected
                             ? 'chrome-tab-active'
                             : allowed
-                              ? 'bg-[#090E18]/78 border border-[rgba(159,176,199,0.18)] text-[#DCE4F0] hover:text-[#F4F7FB] hover:border-[#E6ECF5]/55'
-                              : 'bg-[#090E18]/38 border border-[rgba(159,176,199,0.08)] text-[#8696AD]'
+                              ? 'bg-[#0D0A14]/78 border border-[rgba(184, 174, 208,0.18)] text-[#E4DCF0] hover:text-[#F8F4FF] hover:border-[#F2E9FF]/55'
+                              : 'bg-[#0D0A14]/38 border border-[rgba(184, 174, 208,0.08)] text-[#968CAD]'
                         }`}
                       >
                         {opt.shortLabel}

@@ -235,7 +235,7 @@ function buildAllWindowMarkers(
       markers.push({
         time: t.entryTime as Time,
         position: t.side === 'long' ? 'belowBar' : 'aboveBar',
-        color: t.side === 'long' ? '#7DD3FC' : '#FB7185',
+        color: t.side === 'long' ? '#FFE5B4' : '#FF2A85',
         shape: t.side === 'long' ? 'arrowUp' : 'arrowDown',
         text: `${t.side === 'long' ? 'L' : 'S'} #${t.id}`,
       });
@@ -248,7 +248,7 @@ function buildAllWindowMarkers(
       markers.push({
         time: t.exitTime as Time,
         position: t.side === 'long' ? 'aboveBar' : 'belowBar',
-        color: t.pnl >= 0 ? '#7DD3FC' : '#FB7185',
+        color: t.pnl >= 0 ? '#FF9E44' : '#FF2A85',
         shape: 'circle',
         text: t.exitReason === 'TP Hit' ? 'TP' : t.exitReason === 'SL Hit' ? 'SL' : 'X',
       });
@@ -535,39 +535,39 @@ export function CandlestickChart({
       width: Math.max(1, container.clientWidth),
       height: Math.max(1, container.clientHeight),
       layout: {
-        background: { type: ColorType.Solid, color: '#080D16' },
-        textColor: '#A9B7CC',
+        background: { type: ColorType.Solid, color: '#0B0812' },
+        textColor: '#A79FB8',
         fontFamily: "'JetBrains Mono', monospace",
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: 'rgba(159, 176, 199, 0.10)' },
-        horzLines: { color: 'rgba(159, 176, 199, 0.10)' },
+        vertLines: { color: 'rgba(157, 78, 221, 0.10)' },
+        horzLines: { color: 'rgba(157, 78, 221, 0.10)' },
       },
       crosshair: {
         mode: 1,
-        vertLine: { color: 'rgba(230, 236, 245, 0.45)', style: 1 },
-        horzLine: { color: 'rgba(230, 236, 245, 0.45)', style: 1 },
+        vertLine: { color: 'rgba(217, 70, 239, 0.52)', style: 1 },
+        horzLine: { color: 'rgba(217, 70, 239, 0.52)', style: 1 },
       },
       timeScale: {
-        borderColor: 'rgba(159, 176, 199, 0.22)',
+        borderColor: 'rgba(255, 255, 255, 0.14)',
         timeVisible: true,
         secondsVisible: false,
         rightOffset: 2,
       },
       rightPriceScale: {
-        borderColor: 'rgba(159, 176, 199, 0.22)',
+        borderColor: 'rgba(255, 255, 255, 0.14)',
       },
     });
 
     const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: 'rgba(8, 13, 22, 0.85)',
-      downColor: '#3E6396',
+      upColor: 'rgba(11, 8, 18, 0.72)',
+      downColor: '#D946EF',
       borderVisible: true,
-      wickUpColor: '#C2EBFF',
-      wickDownColor: '#9FB0C7',
-      borderUpColor: '#E6ECF5',
-      borderDownColor: '#8CA7CC',
+      wickUpColor: '#FFE5B4',
+      wickDownColor: '#FF2A85',
+      borderUpColor: '#FFE5B4',
+      borderDownColor: '#FF2A85',
     });
 
     const boxPrimitive = new TpSlBoxesPrimitive();
@@ -1299,7 +1299,7 @@ export function CandlestickChart({
       {/* Integrated Timeframe, Live Market Replay, Date + Time Jump & Focus Toolbar */}
       <div
         data-testid="chart-toolbar"
-        className="shrink-0 border-b border-[rgba(159,176,199,0.18)] bg-[#090E18]/65 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5"
+        className="shrink-0 border-b border-[rgba(184, 174, 208,0.18)] bg-[#0D0A14]/65 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5"
       >
         {/* Left: Timeframe Selector + Live Market Simulation & Bar Replay Controls */}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -1317,13 +1317,13 @@ export function CandlestickChart({
               onClick={onHydrateLive1sWindow}
               data-testid="hydrate-live-window-btn"
               title={`Load a 30-day ${linkedSourceTimeframe ?? '1s'} live tick window around ${jumpDate || 'selected date'} so ${activeTimeframe} candles move live`}
-              className="flex items-center gap-1 px-2 py-1 rounded-md border border-[#7DD3FC]/55 bg-[#7DD3FC]/10 hover:bg-[#7DD3FC]/20 text-[10px] font-mono-tabular font-semibold text-[#C2EBFF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="flex items-center gap-1 px-2 py-1 rounded-md border border-[#D946EF]/55 bg-[#D946EF]/10 hover:bg-[#D946EF]/20 text-[10px] font-mono-tabular font-semibold text-[#FFE5B4] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Load {linkedSourceTimeframe ?? '1s'} Live</span>
             </button>
           )}
 
-          <span className="text-[rgba(159,176,199,0.28)]" aria-hidden="true">
+          <span className="text-[rgba(184, 174, 208,0.28)]" aria-hidden="true">
             |
           </span>
 
@@ -1335,7 +1335,7 @@ export function CandlestickChart({
             title="Start Live Market simulation from the first candle forward (no future candles exist)"
             className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
           >
-            <Radio className="w-3 h-3 text-[#7DD3FC]" />
+            <Radio className="w-3 h-3 text-[#D946EF]" />
             <span>Live Sim</span>
           </button>
 
@@ -1355,7 +1355,7 @@ export function CandlestickChart({
             {replayEnabled ? (
               <RotateCcw className="w-3 h-3" />
             ) : (
-              <Play className="w-3 h-3 text-[#E6ECF5]" />
+              <Play className="w-3 h-3 text-[#F2E9FF]" />
             )}
             <span>{replayEnabled ? 'Exit Live' : 'Replay'}</span>
           </button>
@@ -1369,7 +1369,7 @@ export function CandlestickChart({
             title="Click a candle on the chart to start Live Replay from that bar"
             className={`flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
               isPickingReplayBar
-                ? 'bg-[#7DD3FC]/18 border-[#7DD3FC] text-[#C2EBFF]'
+                ? 'bg-[#D946EF]/18 border-[#D946EF] text-[#FFE5B4]'
                 : 'btn-chrome-secondary'
             }`}
           >
@@ -1379,12 +1379,12 @@ export function CandlestickChart({
 
           {replayEnabled && (
             <>
-              <span className="text-[rgba(159,176,199,0.28)]" aria-hidden="true">
+              <span className="text-[rgba(184, 174, 208,0.28)]" aria-hidden="true">
                 |
               </span>
 
               {canLiveTicks && (
-                <div className="flex items-center rounded-md border border-[rgba(159,176,199,0.22)] bg-[#090E18]/80 overflow-hidden shrink-0">
+                <div className="flex items-center rounded-md border border-[rgba(184, 174, 208,0.22)] bg-[#0D0A14]/80 overflow-hidden shrink-0">
                   <button
                     type="button"
                     onClick={() => onChangeLiveStepMode('tick')}
@@ -1392,7 +1392,7 @@ export function CandlestickChart({
                     className={`px-2 py-1 text-[10px] font-mono-tabular transition-colors cursor-pointer ${
                       liveStepMode === 'tick'
                         ? 'chrome-tab-active'
-                        : 'text-[#A9B7CC] hover:text-[#F4F7FB]'
+                        : 'text-[#A79FB8] hover:text-[#F8F4FF]'
                     }`}
                   >
                     {sourceTimeframe} Live
@@ -1404,7 +1404,7 @@ export function CandlestickChart({
                     className={`px-2 py-1 text-[10px] font-mono-tabular transition-colors cursor-pointer ${
                       liveStepMode === 'bar'
                         ? 'chrome-tab-active'
-                        : 'text-[#A9B7CC] hover:text-[#F4F7FB]'
+                        : 'text-[#A79FB8] hover:text-[#F8F4FF]'
                     }`}
                   >
                     {activeTimeframe} Bar
@@ -1434,7 +1434,7 @@ export function CandlestickChart({
                 data-testid="replay-play-btn"
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 ${
                   isReplayPlaying
-                    ? 'bg-[#7DD3FC]/18 border-[#7DD3FC] text-[#C2EBFF]'
+                    ? 'bg-[#D946EF]/18 border-[#D946EF] text-[#FFE5B4]'
                     : 'btn-chrome-secondary'
                 }`}
               >
@@ -1470,7 +1470,7 @@ export function CandlestickChart({
                   className="btn-chrome-secondary flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Next Trade</span>
-                  <SkipForward className="w-3 h-3 text-[#7DD3FC]" />
+                  <SkipForward className="w-3 h-3 text-[#D946EF]" />
                 </button>
               )}
 
@@ -1479,7 +1479,7 @@ export function CandlestickChart({
                 onChange={(e) => onChangeReplaySpeed(Number(e.target.value) as ReplaySpeed)}
                 aria-label="Replay speed"
                 data-testid="replay-speed-select"
-                className="chrome-input px-1.5 py-1 rounded-md text-[11px] font-mono-tabular text-[#DCE4F0] cursor-pointer"
+                className="chrome-input px-1.5 py-1 rounded-md text-[11px] font-mono-tabular text-[#E4DCF0] cursor-pointer"
               >
                 <option value={1}>1x</option>
                 <option value={2}>2x</option>
@@ -1498,10 +1498,10 @@ export function CandlestickChart({
               {replayCutoffTime !== null && (
                 <span
                   data-testid="replay-bar-readout"
-                  className="text-[11px] font-mono-tabular text-[#F4F7FB] whitespace-nowrap pl-1"
+                  className="text-[11px] font-mono-tabular text-[#F8F4FF] whitespace-nowrap pl-1"
                 >
                   {formatUtcTime(replayCutoffTime, showSecondsInFormat)}{' '}
-                  <span className="text-[#A9B7CC]">
+                  <span className="text-[#A79FB8]">
                     · {effectiveTotal.toLocaleString()}/{totalBarsInTimeframe.toLocaleString()} {activeTimeframe}
                     {liveTickInfo && canLiveTicks && (liveTickInfo.isForming || liveStepMode === 'tick')
                       ? ` (${sourceTimeframe} ${(liveTickInfo.currentSourceIdx + 1).toLocaleString()}/${liveTickInfo.totalSourceBars.toLocaleString()})`
@@ -1516,7 +1516,7 @@ export function CandlestickChart({
         {/* Center: Date + Exact Time (UTC) Jump, Start Live @ Date & Time, & Day Stepping */}
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="flex items-center gap-1 shrink-0">
-            <Calendar className="w-3.5 h-3.5 text-[#A9B7CC] shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-[#A79FB8] shrink-0" />
             <input
               type="date"
               value={jumpDate}
@@ -1532,12 +1532,12 @@ export function CandlestickChart({
                   onJumpToDate(jumpDate);
                 }
               }}
-              className="chrome-input px-2 py-0.5 rounded-md text-[11px] font-mono-tabular text-[#DCE4F0] disabled:opacity-50"
+              className="chrome-input px-2 py-0.5 rounded-md text-[11px] font-mono-tabular text-[#E4DCF0] disabled:opacity-50"
             />
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
-            <Clock className="w-3.5 h-3.5 text-[#9FB0C7] shrink-0" />
+            <Clock className="w-3.5 h-3.5 text-[#B8AED0] shrink-0" />
             <input
               type="time"
               step="1"
@@ -1552,9 +1552,9 @@ export function CandlestickChart({
                   onStartLiveAtDateTime();
                 }
               }}
-              className="chrome-input px-1.5 py-0.5 rounded-md text-[11px] font-mono-tabular text-[#DCE4F0] disabled:opacity-50"
+              className="chrome-input px-1.5 py-0.5 rounded-md text-[11px] font-mono-tabular text-[#E4DCF0] disabled:opacity-50"
             />
-            <span className="text-[10px] font-mono-tabular text-[#A9B7CC]">UTC</span>
+            <span className="text-[10px] font-mono-tabular text-[#A79FB8]">UTC</span>
           </div>
 
           <button
@@ -1574,7 +1574,7 @@ export function CandlestickChart({
             onClick={onStartLiveAtDateTime}
             data-testid="live-at-date-btn"
             title={`Start Live Backtest directly from ${jumpDate || 'selected date'} at ${dailyTime || '00:00'} UTC`}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#7DD3FC]/12 border border-[#7DD3FC]/55 text-[11px] font-semibold text-[#C2EBFF] hover:bg-[#7DD3FC]/22 hover:text-[#F4F7FB] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#D946EF]/12 border border-[#D946EF]/55 text-[11px] font-semibold text-[#FFE5B4] hover:bg-[#D946EF]/22 hover:text-[#F8F4FF] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <Play className="w-2.5 h-2.5 fill-current" />
             <span>Live @ Date &amp; Time</span>
@@ -1629,9 +1629,9 @@ export function CandlestickChart({
             className="btn-chrome-secondary flex items-center gap-1 px-2 py-1 rounded-md text-[11px] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {showTpSlBoxes ? (
-              <Eye className="w-3 h-3 text-[#7DD3FC]" />
+              <Eye className="w-3 h-3 text-[#D946EF]" />
             ) : (
-              <EyeOff className="w-3 h-3 text-[#A9B7CC]" />
+              <EyeOff className="w-3 h-3 text-[#A79FB8]" />
             )}
             <span>Boxes</span>
           </button>
@@ -1663,7 +1663,7 @@ export function CandlestickChart({
             {isFullscreen ? (
               <Minimize2 className="w-3 h-3" />
             ) : (
-              <Maximize2 className="w-3 h-3 text-[#E6ECF5]" />
+              <Maximize2 className="w-3 h-3 text-[#F2E9FF]" />
             )}
             <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
           </button>
@@ -1671,15 +1671,15 @@ export function CandlestickChart({
       </div>
 
       {/* Chart Canvas Area */}
-      <div className="relative flex-1 min-h-0 bg-[#080D16]/85">
+      <div className="relative flex-1 min-h-0 bg-[#0B0812]/85">
         {/* Top-left OHLCV & Indicator Legend Overlay */}
         <div className="pointer-events-none absolute top-2 left-2.5 right-[84px] z-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 bg-[#0D1422]/86 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[rgba(230,236,245,0.22)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
-            <span className="font-semibold text-[#F4F7FB] tracking-tight">{datasetName}</span>
-            <span className="text-[#8696AD]" aria-hidden="true">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 bg-[#120E1E]/86 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[rgba(248, 244, 255,0.22)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+            <span className="font-semibold text-[#F8F4FF] tracking-tight">{datasetName}</span>
+            <span className="text-[#968CAD]" aria-hidden="true">
               ·
             </span>
-            <span className="text-[#DCE4F0] font-mono-tabular">
+            <span className="text-[#E4DCF0] font-mono-tabular">
               {activeTimeframe}
               {ticksPerBar !== null
                 ? ` (${ticksPerBar.toLocaleString()}× ${sourceTimeframe}/bar)`
@@ -1690,10 +1690,10 @@ export function CandlestickChart({
 
             {displayWindow.isWindowed && (
               <>
-                <span className="text-[#8696AD]" aria-hidden="true">
+                <span className="text-[#968CAD]" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#A9B7CC] text-[11px] font-mono-tabular">
+                <span className="text-[#A79FB8] text-[11px] font-mono-tabular">
                   Showing {(displayWindow.endIdx - displayWindow.startIdx).toLocaleString()} of{' '}
                   {totalBarsInTimeframe.toLocaleString()} bars
                 </span>
@@ -1705,43 +1705,43 @@ export function CandlestickChart({
                 data-testid="chart-ohlcv-legend"
                 className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono-tabular text-[11px]"
               >
-                <span className="text-[#A9B7CC]">
+                <span className="text-[#A79FB8]">
                   {formatUtcTime(displayCandle.time, showSecondsInFormat)}
                 </span>
                 <span>
-                  <span className="text-[#8696AD] mr-1">O</span>
-                  <span className="text-[#F4F7FB]">{displayCandle.open.toFixed(precision)}</span>
+                  <span className="text-[#968CAD] mr-1">O</span>
+                  <span className="text-[#F8F4FF]">{displayCandle.open.toFixed(precision)}</span>
                 </span>
                 <span>
-                  <span className="text-[#8696AD] mr-1">H</span>
-                  <span className="text-[#F4F7FB]">{displayCandle.high.toFixed(precision)}</span>
+                  <span className="text-[#968CAD] mr-1">H</span>
+                  <span className="text-[#F8F4FF]">{displayCandle.high.toFixed(precision)}</span>
                 </span>
                 <span>
-                  <span className="text-[#8696AD] mr-1">L</span>
-                  <span className="text-[#F4F7FB]">{displayCandle.low.toFixed(precision)}</span>
+                  <span className="text-[#968CAD] mr-1">L</span>
+                  <span className="text-[#F8F4FF]">{displayCandle.low.toFixed(precision)}</span>
                 </span>
                 <span>
-                  <span className="text-[#8696AD] mr-1">C</span>
+                  <span className="text-[#968CAD] mr-1">C</span>
                   <span
                     className={
                       displayCandle.close >= displayCandle.open
-                        ? 'text-[#C2EBFF]'
-                        : 'text-[#9FB0C7]'
+                        ? 'text-[#FFE5B4]'
+                        : 'text-[#B8AED0]'
                     }
                   >
                     {displayCandle.close.toFixed(precision)}
                   </span>
                 </span>
                 <span>
-                  <span className="text-[#8696AD] mr-1">V</span>
-                  <span className="text-[#DCE4F0]">{displayCandle.volume.toFixed(2)}</span>
+                  <span className="text-[#968CAD] mr-1">V</span>
+                  <span className="text-[#E4DCF0]">{displayCandle.volume.toFixed(2)}</span>
                 </span>
               </div>
             )}
 
             {displayCandle?.plots.map((p) => (
               <div key={p.title} className="flex items-center gap-1 font-mono-tabular text-[11px]">
-                <span className="text-[#A9B7CC]">{p.title}:</span>
+                <span className="text-[#A79FB8]">{p.title}:</span>
                 <span style={{ color: p.color }}>{p.value.toFixed(precision)}</span>
               </div>
             ))}
@@ -1750,7 +1750,7 @@ export function CandlestickChart({
 
         {/* Pick-bar guidance banner */}
         {isPickingReplayBar && (
-          <div className="pointer-events-none absolute bottom-9 left-1/2 -translate-x-1/2 z-20 chrome-glass-strong border-[#7DD3FC]/60 rounded-lg px-3 py-1 text-[11px] text-[#F4F7FB] whitespace-nowrap">
+          <div className="pointer-events-none absolute bottom-9 left-1/2 -translate-x-1/2 z-20 chrome-glass-strong border-[#D946EF]/60 rounded-lg px-3 py-1 text-[11px] text-[#F8F4FF] whitespace-nowrap">
             Click any candle on the chart to set Replay start bar · Esc to cancel
           </div>
         )}
@@ -1762,8 +1762,8 @@ export function CandlestickChart({
         />
 
         {effectiveTotal === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#080D16]/92 text-[#A9B7CC] text-xs">
-            <Crosshair className="w-5 h-5 text-[#E6ECF5]" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0B0812]/92 text-[#A79FB8] text-xs">
+            <Crosshair className="w-5 h-5 text-[#F2E9FF]" />
             <span>Upload a candle CSV file to render chart data.</span>
           </div>
         )}

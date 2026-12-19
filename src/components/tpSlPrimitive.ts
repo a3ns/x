@@ -37,43 +37,43 @@ class TpSlPaneRenderer implements IPrimitivePaneRenderer {
         const left = Math.min(r.x1, r.x2);
         const width = Math.max(4, Math.abs(r.x2 - r.x1));
 
-        // Stop Loss Box
+        // Stop Loss Box (#FF2A85 hot pink)
         const slTop = Math.min(r.yEntry, r.ySl);
         const slHeight = Math.abs(r.ySl - r.yEntry);
         if (slHeight > 0.5) {
           context.fillStyle = r.slHit
-            ? 'rgba(251, 113, 133, 0.28)'
-            : 'rgba(251, 113, 133, 0.11)';
+            ? 'rgba(255, 42, 133, 0.28)'
+            : 'rgba(255, 42, 133, 0.11)';
           context.fillRect(left, slTop, width, slHeight);
         }
 
-        // Take Profit Box
+        // Take Profit Box (#FF9E44 warm solar core)
         const tpTop = Math.min(r.yEntry, r.yTp);
         const tpHeight = Math.abs(r.yTp - r.yEntry);
         if (tpHeight > 0.5) {
           context.fillStyle = r.tpHit
-            ? 'rgba(125, 211, 252, 0.26)'
-            : 'rgba(125, 211, 252, 0.10)';
+            ? 'rgba(255, 158, 68, 0.26)'
+            : 'rgba(255, 158, 68, 0.10)';
           context.fillRect(left, tpTop, width, tpHeight);
         }
 
-        // Entry Line (bright chrome silver)
-        context.strokeStyle = 'rgba(230, 236, 245, 0.85)';
+        // Entry Line (crisp luminous off-white)
+        context.strokeStyle = 'rgba(248, 244, 255, 0.88)';
         context.lineWidth = 1;
         context.beginPath();
         context.moveTo(left, r.yEntry);
         context.lineTo(left + width, r.yEntry);
         context.stroke();
 
-        // SL Line (#FB7185)
-        context.strokeStyle = 'rgba(251, 113, 133, 0.88)';
+        // SL Line (#FF2A85)
+        context.strokeStyle = 'rgba(255, 42, 133, 0.90)';
         context.beginPath();
         context.moveTo(left, r.ySl);
         context.lineTo(left + width, r.ySl);
         context.stroke();
 
-        // TP Line (#7DD3FC)
-        context.strokeStyle = 'rgba(125, 211, 252, 0.90)';
+        // TP Line (#FFE5B4)
+        context.strokeStyle = 'rgba(255, 229, 180, 0.92)';
         context.beginPath();
         context.moveTo(left, r.yTp);
         context.lineTo(left + width, r.yTp);

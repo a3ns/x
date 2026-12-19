@@ -173,7 +173,7 @@ export function LargeCsvImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#04060B]/82 backdrop-blur-[6px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#050408]/82 backdrop-blur-[6px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="large-csv-modal-title"
@@ -181,24 +181,24 @@ export function LargeCsvImportModal({
     >
       <div className="w-full max-w-xl chrome-glass-strong rounded-xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-4 py-3 border-b border-[#9FB0C7]/20 bg-[#0D1422]/72 flex items-center justify-between gap-3">
+        <div className="px-4 py-3 border-b border-[#B8AED0]/20 bg-[#120E1E]/72 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             {fileCount && fileCount > 1 ? (
-              <Folder className="w-4 h-4 text-[#7DD3FC] shrink-0" />
+              <Folder className="w-4 h-4 text-[#D946EF] shrink-0" />
             ) : (
-              <HardDrive className="w-4 h-4 text-[#E6ECF5] shrink-0" />
+              <HardDrive className="w-4 h-4 text-[#F2E9FF] shrink-0" />
             )}
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2
                   id="large-csv-modal-title"
-                  className="text-sm font-semibold text-[#F4F7FB] truncate"
+                  className="text-sm font-semibold text-[#F8F4FF] truncate"
                 >
                   {probe.fileName}
                 </h2>
                 <ChromeSparkle size={11} subtle delay="-1.1s" />
               </div>
-              <p className="text-[11px] text-[#8696AD]">
+              <p className="text-[11px] text-[#968CAD]">
                 {fileCount && fileCount > 1
                   ? `${fileCount} CSV files · ${formatBytesCompact(probe.fileSize)} total`
                   : `${formatBytesCompact(probe.fileSize)} · streams directly from disk`}
@@ -210,7 +210,7 @@ export function LargeCsvImportModal({
             disabled={isStreaming}
             onClick={onCancel}
             aria-label="Close loader"
-            className="p-1 rounded text-[#A9B7CC] hover:text-[#F4F7FB] disabled:opacity-40 cursor-pointer"
+            className="p-1 rounded text-[#A79FB8] hover:text-[#F8F4FF] disabled:opacity-40 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -221,21 +221,21 @@ export function LargeCsvImportModal({
           {/* Dataset Facts */}
           <div className="grid grid-cols-3 gap-2 text-[11px] font-mono-tabular">
             <div className="chrome-surface-inset rounded-lg p-2.5">
-              <div className="text-[#8696AD]">Total Size</div>
-              <div className="text-[#F4F7FB] font-semibold text-xs mt-0.5">
+              <div className="text-[#968CAD]">Total Size</div>
+              <div className="text-[#F8F4FF] font-semibold text-xs mt-0.5">
                 {formatBytesCompact(probe.fileSize)}
               </div>
             </div>
             <div className="chrome-surface-inset rounded-lg p-2.5">
-              <div className="text-[#8696AD]">Est. Candles</div>
-              <div className="text-[#F4F7FB] font-semibold text-xs mt-0.5">
+              <div className="text-[#968CAD]">Est. Candles</div>
+              <div className="text-[#F8F4FF] font-semibold text-xs mt-0.5">
                 ~{probe.estimatedRows.toLocaleString()}
               </div>
             </div>
             <div className="chrome-surface-inset rounded-lg p-2.5">
-              <div className="text-[#8696AD]">UTC Date Range</div>
+              <div className="text-[#968CAD]">UTC Date Range</div>
               <div
-                className="text-[#DCE4F0] text-[11px] mt-0.5 truncate"
+                className="text-[#E4DCF0] text-[11px] mt-0.5 truncate"
                 title={`${minDate} to ${maxDate}`}
               >
                 {minDate} → {maxDate}
@@ -249,7 +249,7 @@ export function LargeCsvImportModal({
               <div>
                 <label
                   htmlFor="large-source-tf-select"
-                  className="text-xs font-semibold text-[#F4F7FB] block mb-1"
+                  className="text-xs font-semibold text-[#F8F4FF] block mb-1"
                 >
                   What is the timeframe of this file?
                 </label>
@@ -266,7 +266,7 @@ export function LargeCsvImportModal({
                     }
                   }}
                   data-testid="large-source-tf-select"
-                  className="w-full bg-[#090E18]/92 border border-[#9FB0C7]/55 rounded-lg px-2.5 py-2 text-xs font-mono-tabular text-[#F4F7FB] font-semibold focus:outline-none focus:border-[#E6ECF5] cursor-pointer"
+                  className="w-full bg-[#0D0A14]/92 border border-[#B8AED0]/55 rounded-lg px-2.5 py-2 text-xs font-mono-tabular text-[#F8F4FF] font-semibold focus:outline-none focus:border-[#F2E9FF] cursor-pointer"
                 >
                   {TIMEFRAME_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -279,7 +279,7 @@ export function LargeCsvImportModal({
               <div>
                 <label
                   htmlFor="full-strategy-tf-select"
-                  className="text-xs font-semibold text-[#7DD3FC] block mb-1"
+                  className="text-xs font-semibold text-[#D946EF] block mb-1"
                 >
                   Backtest &amp; Chart Timeframe
                 </label>
@@ -289,7 +289,7 @@ export function LargeCsvImportModal({
                   value={effectiveBacktestTf}
                   onChange={(e) => setBacktestTf(e.target.value as TimeframeId)}
                   data-testid="large-full-strategy-tf-select"
-                  className="w-full bg-[#090E18]/92 border border-[#7DD3FC]/55 rounded-lg px-2.5 py-2 text-xs font-mono-tabular text-[#7DD3FC] font-semibold focus:outline-none focus:border-[#7DD3FC] cursor-pointer"
+                  className="w-full bg-[#0D0A14]/92 border border-[#D946EF]/55 rounded-lg px-2.5 py-2 text-xs font-mono-tabular text-[#D946EF] font-semibold focus:outline-none focus:border-[#D946EF] cursor-pointer"
                 >
                   {TIMEFRAME_OPTIONS.map((opt) => {
                     const allowed = canAggregateTo(sourceTf, opt.id);
@@ -303,9 +303,9 @@ export function LargeCsvImportModal({
               </div>
             </div>
 
-            <div className="text-[11px] text-[#8696AD] leading-relaxed">
+            <div className="text-[11px] text-[#968CAD] leading-relaxed">
               Evaluates all dates ({minDate} → {maxDate}, ~{estBars.toLocaleString()} ×{' '}
-              {effectiveBacktestTf} bars) in <strong className="text-[#7DD3FC]">Live Mode</strong>{' '}
+              {effectiveBacktestTf} bars) in <strong className="text-[#D946EF]">Live Mode</strong>{' '}
               (strict causal bar-by-bar evaluation{compareTimeframes(effectiveBacktestTf, sourceTf) > 0 ? ` with exact ${sourceTf} intrabar tick order` : ''}).
               State persists uninterrupted from chunk/file #1 to the end without filling RAM.
             </div>
@@ -320,11 +320,11 @@ export function LargeCsvImportModal({
               data-testid="large-mode-full-agg"
               className={`text-left px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-2 transition-all cursor-pointer ${
                 loadScope === 'full'
-                  ? 'bg-[#2B4670]/36 border-[#E6ECF5]/62 text-[#F4F7FB] shadow-[0_0_14px_rgba(159,176,199,0.22)]'
-                  : 'chrome-surface-inset text-[#A9B7CC] hover:border-[#9FB0C7]/45 hover:text-[#F4F7FB]'
+                  ? 'bg-[#7C3AED]/36 border-[#F2E9FF]/62 text-[#F8F4FF] shadow-[0_0_14px_rgba(184, 174, 208,0.22)]'
+                  : 'chrome-surface-inset text-[#A79FB8] hover:border-[#B8AED0]/45 hover:text-[#F8F4FF]'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-[#E6ECF5] shrink-0" />
+              <Layers className="w-3.5 h-3.5 text-[#F2E9FF] shrink-0" />
               <span>All Content (Full File)</span>
             </button>
 
@@ -335,11 +335,11 @@ export function LargeCsvImportModal({
               data-testid="large-mode-date-window"
               className={`text-left px-3 py-2 rounded-lg border text-xs font-medium flex items-center gap-2 transition-all cursor-pointer ${
                 loadScope === 'window'
-                  ? 'bg-[#7DD3FC]/14 border-[#7DD3FC]/65 text-[#F4F7FB] shadow-[0_0_14px_rgba(125,211,252,0.18)]'
-                  : 'chrome-surface-inset text-[#A9B7CC] hover:border-[#7DD3FC]/50 hover:text-[#F4F7FB]'
+                  ? 'bg-[#D946EF]/14 border-[#D946EF]/65 text-[#F8F4FF] shadow-[0_0_14px_rgba(217, 70, 239,0.18)]'
+                  : 'chrome-surface-inset text-[#A79FB8] hover:border-[#D946EF]/50 hover:text-[#F8F4FF]'
               }`}
             >
-              <CalendarRange className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
+              <CalendarRange className="w-3.5 h-3.5 text-[#D946EF] shrink-0" />
               <span>Custom Date Range</span>
             </button>
           </div>
@@ -348,7 +348,7 @@ export function LargeCsvImportModal({
           {loadScope === 'window' && (
             <div className="chrome-surface-inset rounded-xl p-3.5 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-[#F4F7FB]">UTC Date Range</span>
+                <span className="text-xs font-semibold text-[#F8F4FF]">UTC Date Range</span>
                 <div className="flex items-center gap-1 flex-wrap">
                   {[
                     {
@@ -395,7 +395,7 @@ export function LargeCsvImportModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label htmlFor="large-start-date" className="text-[10px] text-[#8696AD] block mb-1">
+                  <label htmlFor="large-start-date" className="text-[10px] text-[#968CAD] block mb-1">
                     Start Date (UTC)
                   </label>
                   <input
@@ -406,11 +406,11 @@ export function LargeCsvImportModal({
                     value={startDate}
                     disabled={isStreaming}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#090E18]/88 border border-[#9FB0C7]/22 text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5]"
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#0D0A14]/88 border border-[#B8AED0]/22 text-xs font-mono-tabular text-[#F8F4FF] focus:outline-none focus:border-[#F2E9FF]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="large-end-date" className="text-[10px] text-[#8696AD] block mb-1">
+                  <label htmlFor="large-end-date" className="text-[10px] text-[#968CAD] block mb-1">
                     End Date (UTC)
                   </label>
                   <input
@@ -421,7 +421,7 @@ export function LargeCsvImportModal({
                     value={endDate}
                     disabled={isStreaming}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#090E18]/88 border border-[#9FB0C7]/22 text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5]"
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#0D0A14]/88 border border-[#B8AED0]/22 text-xs font-mono-tabular text-[#F8F4FF] focus:outline-none focus:border-[#F2E9FF]"
                   />
                 </div>
               </div>
@@ -431,26 +431,26 @@ export function LargeCsvImportModal({
           {/* Live Streaming Progress (Chunk-by-Chunk Backtest OR RAM Stream) */}
           {isStreaming && streamingBacktestProgress ? (
             <div
-              className="chrome-surface-inset border-[#7DD3FC]/55 rounded-xl p-3 space-y-2.5"
+              className="chrome-surface-inset border-[#D946EF]/55 rounded-xl p-3 space-y-2.5"
               data-testid="large-streaming-backtest-progress"
             >
               <div className="flex items-center justify-between text-xs font-mono-tabular">
-                <span className="text-[#F4F7FB] font-semibold flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#7DD3FC] animate-pulse" />
+                <span className="text-[#F8F4FF] font-semibold flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#D946EF] animate-pulse" />
                   Live Mode · Chunk #{streamingBacktestProgress.chunkIndex} · {streamingBacktestProgress.pct}%
                   {streamingBacktestProgress.intrabarResolution ? ` (${sourceTf} ticks)` : ''}
                 </span>
-                <span className="text-[#7DD3FC]">
+                <span className="text-[#D946EF]">
                   {formatBytesCompact(streamingBacktestProgress.speedBytesPerSec)}/s
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#090E18] overflow-hidden border border-[#9FB0C7]/15">
+              <div className="w-full h-2 rounded-full bg-[#0D0A14] overflow-hidden border border-[#B8AED0]/15">
                 <div
                   className="h-full chrome-progress-fill transition-all duration-150"
                   style={{ width: `${Math.max(4, streamingBacktestProgress.pct)}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#8696AD]">
+              <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#968CAD]">
                 <span>
                   {formatBytesCompact(streamingBacktestProgress.bytesRead)} /{' '}
                   {formatBytesCompact(streamingBacktestProgress.totalBytes)}
@@ -459,67 +459,67 @@ export function LargeCsvImportModal({
                   {streamingBacktestProgress.barsProcessed.toLocaleString()} {effectiveBacktestTf} bars
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1.5 border-t border-[#9FB0C7]/18 text-[10px] font-mono-tabular">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1.5 border-t border-[#B8AED0]/18 text-[10px] font-mono-tabular">
                 <div>
-                  <span className="text-[#8696AD] block">Trades (W / L)</span>
-                  <span className="text-[#F4F7FB] font-semibold">
+                  <span className="text-[#968CAD] block">Trades (W / L)</span>
+                  <span className="text-[#F8F4FF] font-semibold">
                     {streamingBacktestProgress.tradesCount.toLocaleString()}{' '}
-                    <span className="text-[#7DD3FC]">
+                    <span className="text-[#D946EF]">
                       ({streamingBacktestProgress.winningTrades.toLocaleString()}W
                     </span>
-                    <span className="text-[#8696AD]">/</span>
-                    <span className="text-[#FB7185]">
+                    <span className="text-[#968CAD]">/</span>
+                    <span className="text-[#FF2A85]">
                       {streamingBacktestProgress.losingTrades.toLocaleString()}L)
                     </span>
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8696AD] block">Buy / Sell Trades</span>
+                  <span className="text-[#968CAD] block">Buy / Sell Trades</span>
                   <span className="font-semibold">
-                    <span className="text-[#7DD3FC]">
+                    <span className="text-[#D946EF]">
                       {streamingBacktestProgress.longTrades.toLocaleString()}
                     </span>
-                    <span className="text-[#8696AD]"> / </span>
-                    <span className="text-[#FB7185]">
+                    <span className="text-[#968CAD]"> / </span>
+                    <span className="text-[#FF2A85]">
                       {streamingBacktestProgress.shortTrades.toLocaleString()}
                     </span>
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8696AD] block">Buy / Sell WR</span>
+                  <span className="text-[#968CAD] block">Buy / Sell WR</span>
                   <span className="font-semibold">
-                    <span className="text-[#7DD3FC]">
+                    <span className="text-[#D946EF]">
                       {streamingBacktestProgress.longWinRate.toFixed(1)}%
                     </span>
-                    <span className="text-[#8696AD]"> / </span>
-                    <span className="text-[#FB7185]">
+                    <span className="text-[#968CAD]"> / </span>
+                    <span className="text-[#FF2A85]">
                       {streamingBacktestProgress.shortWinRate.toFixed(1)}%
                     </span>
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8696AD] block">Max Streak</span>
+                  <span className="text-[#968CAD] block">Max Streak</span>
                   <span className="font-semibold">
-                    <span className="text-[#7DD3FC]">
+                    <span className="text-[#D946EF]">
                       {streamingBacktestProgress.maxConsecutiveWins}W
                     </span>
-                    <span className="text-[#8696AD]"> · </span>
-                    <span className="text-[#FB7185]">
+                    <span className="text-[#968CAD]"> · </span>
+                    <span className="text-[#FF2A85]">
                       {streamingBacktestProgress.maxConsecutiveLosses}L
                     </span>
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8696AD] block">Win Rate</span>
-                  <span className="text-[#DCE4F0] font-semibold">
+                  <span className="text-[#968CAD] block">Win Rate</span>
+                  <span className="text-[#E4DCF0] font-semibold">
                     {streamingBacktestProgress.winRate.toFixed(1)}%
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8696AD] block">Net Profit</span>
+                  <span className="text-[#968CAD] block">Net Profit</span>
                   <span
                     className={`font-semibold ${
-                      streamingBacktestProgress.netProfit >= 0 ? 'text-[#7DD3FC]' : 'text-[#FB7185]'
+                      streamingBacktestProgress.netProfit >= 0 ? 'text-[#D946EF]' : 'text-[#FF2A85]'
                     }`}
                   >
                     {streamingBacktestProgress.netProfit >= 0 ? '+' : ''}
@@ -527,14 +527,14 @@ export function LargeCsvImportModal({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8696AD] block">Max DD</span>
-                  <span className="text-[#9FB0C7] font-semibold">
+                  <span className="text-[#968CAD] block">Max DD</span>
+                  <span className="text-[#B8AED0] font-semibold">
                     -{streamingBacktestProgress.maxDrawdownPercent.toFixed(2)}%
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8696AD] block">Mode</span>
-                  <span className="text-[#7DD3FC] font-semibold">
+                  <span className="text-[#968CAD] block">Mode</span>
+                  <span className="text-[#D946EF] font-semibold">
                     {streamingBacktestProgress.intrabarResolution ? 'Live Intrabar' : 'Live Causal'}
                   </span>
                 </div>
@@ -543,25 +543,25 @@ export function LargeCsvImportModal({
           ) : (
             isStreaming && (
               <div
-                className="chrome-surface-inset border-[#9FB0C7]/50 rounded-xl p-3 space-y-2"
+                className="chrome-surface-inset border-[#B8AED0]/50 rounded-xl p-3 space-y-2"
                 data-testid="large-stream-progress"
               >
                 <div className="flex items-center justify-between text-xs font-mono-tabular">
-                  <span className="text-[#F4F7FB] font-semibold flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#E6ECF5] animate-pulse" />
+                  <span className="text-[#F8F4FF] font-semibold flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#F2E9FF] animate-pulse" />
                     Loading data... {progress?.pct ?? 0}%
                   </span>
-                  <span className="text-[#7DD3FC]">
+                  <span className="text-[#D946EF]">
                     {progress ? `${formatBytesCompact(progress.speedBytesPerSec)}/s` : 'Starting...'}
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#090E18] overflow-hidden border border-[#9FB0C7]/15">
+                <div className="w-full h-2 rounded-full bg-[#0D0A14] overflow-hidden border border-[#B8AED0]/15">
                   <div
                     className="h-full chrome-progress-fill transition-all duration-150"
                     style={{ width: `${Math.max(4, progress?.pct ?? 4)}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#8696AD]">
+                <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#968CAD]">
                   <span>
                     {progress
                       ? `${formatBytesCompact(progress.bytesRead)} / ${formatBytesCompact(progress.totalBytes)}`
@@ -578,19 +578,19 @@ export function LargeCsvImportModal({
           )}
 
           {error && (
-            <div className="rounded-lg border border-[#FB7185]/55 bg-[#FB7185]/10 p-2.5 text-xs text-[#FB7185]">
+            <div className="rounded-lg border border-[#FF2A85]/55 bg-[#FF2A85]/10 p-2.5 text-xs text-[#FF2A85]">
               {error}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-[#9FB0C7]/18 bg-[#0D1422]/72 flex items-center justify-end gap-2 flex-wrap">
+        <div className="px-4 py-3 border-t border-[#B8AED0]/18 bg-[#120E1E]/72 flex items-center justify-end gap-2 flex-wrap">
           {isStreaming ? (
             <button
               type="button"
               onClick={onCancelStream}
-              className="px-4 py-1.5 rounded-lg bg-[#FB7185]/16 border border-[#FB7185]/70 text-xs font-semibold text-[#FB7185] hover:bg-[#FB7185]/26 cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-[#FF2A85]/16 border border-[#FF2A85]/70 text-xs font-semibold text-[#FF2A85] hover:bg-[#FF2A85]/26 cursor-pointer"
             >
               Cancel
             </button>
@@ -609,7 +609,7 @@ export function LargeCsvImportModal({
                     type="button"
                     onClick={handleLaunchLoadIntoRam}
                     data-testid="load-ram-large-stream-btn"
-                    className="btn-chrome-secondary px-3.5 py-1.5 rounded-lg border-[#9FB0C7]/55 text-xs font-semibold cursor-pointer"
+                    className="btn-chrome-secondary px-3.5 py-1.5 rounded-lg border-[#B8AED0]/55 text-xs font-semibold cursor-pointer"
                   >
                     Load Into Chart RAM ({effectiveBacktestTf})
                   </button>

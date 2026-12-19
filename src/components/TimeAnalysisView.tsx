@@ -226,10 +226,10 @@ export function TimeAnalysisView({
       data-testid="time-analysis-view"
     >
       {/* Top Highlights & Controls Bar */}
-      <div className="shrink-0 px-2.5 py-1.5 border-b border-[#9FB0C7]/18 bg-[#0D1422]/72 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="shrink-0 px-2.5 py-1.5 border-b border-[#B8AED0]/18 bg-[#120E1E]/72 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-2 font-mono-tabular">
-          <span className="text-[#8696AD]">
-            Days: <span className="text-[#F4F7FB] font-semibold">{totalTradingDays.toLocaleString()}</span>
+          <span className="text-[#968CAD]">
+            Days: <span className="text-[#F8F4FF] font-semibold">{totalTradingDays.toLocaleString()}</span>
           </span>
 
           {highlights.bestWinRate && (
@@ -239,12 +239,12 @@ export function TimeAnalysisView({
                 setSelectedBucketIdx(highlights.bestWinRate!.bucketIndex);
                 setRightMode('rangeMinutes');
               }}
-              className="btn-chrome-secondary flex items-center gap-1 px-1.5 py-0.5 rounded hover:border-[#7DD3FC]/65 cursor-pointer"
+              className="btn-chrome-secondary flex items-center gap-1 px-1.5 py-0.5 rounded hover:border-[#D946EF]/65 cursor-pointer"
               title="Jump to best Win Rate 30m range"
             >
-              <Award className="w-3 h-3 text-[#7DD3FC]" />
-              <span className="text-[#8696AD]">Best WR:</span>
-              <span className="text-[#7DD3FC] font-semibold">
+              <Award className="w-3 h-3 text-[#D946EF]" />
+              <span className="text-[#968CAD]">Best WR:</span>
+              <span className="text-[#D946EF] font-semibold">
                 {highlights.bestWinRate.startLabel} ({highlights.bestWinRate.winRate.toFixed(1)}%)
               </span>
             </button>
@@ -260,9 +260,9 @@ export function TimeAnalysisView({
               className="btn-chrome-secondary flex items-center gap-1 px-1.5 py-0.5 rounded cursor-pointer"
               title="Jump to 30m range with most trades"
             >
-              <BarChart3 className="w-3 h-3 text-[#E6ECF5]" />
-              <span className="text-[#8696AD]">Most Trades:</span>
-              <span className="text-[#F4F7FB] font-semibold">
+              <BarChart3 className="w-3 h-3 text-[#F2E9FF]" />
+              <span className="text-[#968CAD]">Most Trades:</span>
+              <span className="text-[#F8F4FF] font-semibold">
                 {highlights.mostTrades.startLabel} ({highlights.mostTrades.totalTrades.toLocaleString()})
               </span>
             </button>
@@ -278,9 +278,9 @@ export function TimeAnalysisView({
               className="btn-chrome-secondary hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded cursor-pointer"
               title="Jump to 30m range with highest daily trade probability"
             >
-              <Percent className="w-3 h-3 text-[#FBBF24]" />
-              <span className="text-[#8696AD]">Top Prob:</span>
-              <span className="text-[#FBBF24] font-semibold">
+              <Percent className="w-3 h-3 text-[#FF9E44]" />
+              <span className="text-[#968CAD]">Top Prob:</span>
+              <span className="text-[#FF9E44] font-semibold">
                 {highlights.highestProb.startLabel} ({highlights.highestProb.tradeProbability.toFixed(1)}%)
               </span>
             </button>
@@ -296,9 +296,9 @@ export function TimeAnalysisView({
               className="btn-chrome-secondary hidden xl:flex items-center gap-1 px-1.5 py-0.5 rounded cursor-pointer"
               title="Jump to the most active single minute candle"
             >
-              <Flame className="w-3 h-3 text-[#9FB0C7]" />
-              <span className="text-[#8696AD]">Top Min:</span>
-              <span className="text-[#F4F7FB] font-semibold">
+              <Flame className="w-3 h-3 text-[#B8AED0]" />
+              <span className="text-[#968CAD]">Top Min:</span>
+              <span className="text-[#F8F4FF] font-semibold">
                 {highlights.topMinute.label} ({highlights.topMinute.totalTrades.toLocaleString()} ·{' '}
                 {highlights.topMinute.winRate.toFixed(1)}% WR)
               </span>
@@ -335,7 +335,7 @@ export function TimeAnalysisView({
                 </>
               ) : (
                 <>
-                  <Maximize2 className="w-3 h-3 text-[#E6ECF5]" />
+                  <Maximize2 className="w-3 h-3 text-[#F2E9FF]" />
                   <span>Full Explorer</span>
                 </>
               )}
@@ -346,10 +346,10 @@ export function TimeAnalysisView({
 
       {/* 24-Hour 48-Bucket Interactive Bar Strip (visible in Full Explorer mode) */}
       {isExpanded && (
-        <div className="shrink-0 px-3 py-2 border-b border-[#9FB0C7]/18 bg-[#090E18]/60">
+        <div className="shrink-0 px-3 py-2 border-b border-[#B8AED0]/18 bg-[#0D0A14]/60">
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[11px] font-semibold text-[#F4F7FB] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#E6ECF5]" />
+            <span className="text-[11px] font-semibold text-[#F8F4FF] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#F2E9FF]" />
               <span>24-Hour Distribution (48 × 30m UTC Windows) — Click any bar to inspect every minute</span>
             </span>
             <div className="flex items-center gap-1">
@@ -368,7 +368,7 @@ export function TimeAnalysisView({
                   className={`px-2 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-all ${
                     chartMetric === m.id
                       ? 'chrome-tab-active'
-                      : 'btn-chrome-secondary text-[#A9B7CC]'
+                      : 'btn-chrome-secondary text-[#A79FB8]'
                   }`}
                 >
                   {m.label}
@@ -393,16 +393,16 @@ export function TimeAnalysisView({
                   : Math.max(b.totalTrades > 0 ? 6 : 2, (Math.abs(rawVal) / maxBucketMetricVal) * 100);
               const isSelected = b.bucketIndex === selectedBucket.bucketIndex;
 
-              let barColor = 'bg-[#9FB0C7]/14';
+              let barColor = 'bg-[#B8AED0]/14';
               if (b.totalTrades > 0) {
                 if (chartMetric === 'pnl') {
-                  barColor = b.netPnl >= 0 ? 'bg-[#7DD3FC]' : 'bg-[#fb7185]';
+                  barColor = b.netPnl >= 0 ? 'bg-[#FF9E44] shadow-[0_0_10px_rgba(255,158,68,0.35)]' : 'bg-[#FF2A85] shadow-[0_0_10px_rgba(255,42,133,0.35)]';
                 } else if (chartMetric === 'winRate') {
-                  barColor = b.winRate >= 50 ? 'bg-[#7DD3FC]' : 'bg-[#607FAD]';
+                  barColor = b.winRate >= 50 ? 'bg-[#FF9E44] shadow-[0_0_10px_rgba(255,158,68,0.35)]' : 'bg-[#9D4EDD]';
                 } else if (chartMetric === 'prob') {
-                  barColor = 'bg-[#5B82B8]';
+                  barColor = 'bg-[#9D4EDD]';
                 } else {
-                  barColor = b.winRate >= 50 ? 'bg-[#9FB0C7]' : 'bg-[#2B4670]';
+                  barColor = b.winRate >= 50 ? 'bg-[#B8AED0]' : 'bg-[#7C3AED]';
                 }
               }
 
@@ -416,12 +416,12 @@ export function TimeAnalysisView({
                   }}
                   title={`${b.label} UTC\nTrades: ${b.totalTrades.toLocaleString()}\nWin Rate: ${b.winRate.toFixed(1)}% (${b.winningTrades}W/${b.losingTrades}L)\nProb: ${b.tradeProbability.toFixed(1)}% (${b.daysWithTrades}/${b.daysWithCandles} days)\nAvg/Day: ${b.avgTradesPerDay.toFixed(2)}\nNet PnL: ${formatSigned(b.netPnl)}`}
                   className={`flex-1 h-full flex flex-col justify-end items-center group cursor-pointer rounded-t ${
-                    isSelected ? 'ring-1 ring-[#E6ECF5]/85 bg-[#2B4670]/26' : 'hover:bg-[#9FB0C7]/12'
+                    isSelected ? 'ring-1 ring-[#F2E9FF]/85 bg-[#7C3AED]/26' : 'hover:bg-[#B8AED0]/12'
                   }`}
                 >
                   <div
                     className={`w-full rounded-t-[2px] transition-all ${barColor} ${
-                      isSelected ? 'opacity-100 shadow-[0_0_8px_rgba(230,236,245,0.42)]' : 'opacity-80 group-hover:opacity-100'
+                      isSelected ? 'opacity-100 shadow-[0_0_8px_rgba(248, 244, 255,0.42)]' : 'opacity-80 group-hover:opacity-100'
                     }`}
                     style={{ height: `${Math.min(100, pctHeight)}%` }}
                   />
@@ -429,7 +429,7 @@ export function TimeAnalysisView({
               );
             })}
           </div>
-          <div className="flex justify-between text-[9px] font-mono-tabular text-[#8696AD] mt-0.5">
+          <div className="flex justify-between text-[9px] font-mono-tabular text-[#968CAD] mt-0.5">
             <span>00:00</span>
             <span>04:00</span>
             <span>08:00</span>
@@ -442,7 +442,7 @@ export function TimeAnalysisView({
       )}
 
       {/* Main Two-Pane Explorer: Left = 48 x 30m Ranges | Right = Selected Range & Every Minute */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#9FB0C7]/14 overflow-hidden">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#B8AED0]/14 overflow-hidden">
         {/* Left Pane: All 48 Thirty-Minute Ranges */}
         <div className="lg:col-span-7 min-h-0 flex flex-col overflow-hidden">
           <div className="flex-1 min-h-0 overflow-auto">
@@ -450,36 +450,36 @@ export function TimeAnalysisView({
               className="w-full text-left border-collapse text-[11px] font-mono-tabular"
               data-testid="half-hour-table"
             >
-              <thead className="sticky top-0 bg-[#0D1422]/96 backdrop-blur-sm border-b border-[#9FB0C7]/18 text-[10px] text-[#8696AD] z-10">
+              <thead className="sticky top-0 bg-[#120E1E]/96 backdrop-blur-sm border-b border-[#B8AED0]/18 text-[10px] text-[#968CAD] z-10">
                 <tr>
                   <th className="py-1.5 px-2.5 font-medium">
                     <button
                       type="button"
                       onClick={() => handleToggleRangeSort('time')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>30m UTC</span>
-                      {rangeSort === 'time' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {rangeSort === 'time' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th className="py-1.5 px-2 font-medium text-right">
                     <button
                       type="button"
                       onClick={() => handleToggleRangeSort('trades')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Trades</span>
-                      {rangeSort === 'trades' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {rangeSort === 'trades' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th className="py-1.5 px-2 font-medium text-right">
                     <button
                       type="button"
                       onClick={() => handleToggleRangeSort('winRate')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Win Rate</span>
-                      {rangeSort === 'winRate' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {rangeSort === 'winRate' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th
@@ -495,10 +495,10 @@ export function TimeAnalysisView({
                     <button
                       type="button"
                       onClick={() => handleToggleRangeSort('prob')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Prob %</span>
-                      {rangeSort === 'prob' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {rangeSort === 'prob' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th
@@ -508,10 +508,10 @@ export function TimeAnalysisView({
                     <button
                       type="button"
                       onClick={() => handleToggleRangeSort('avgPerDay')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>/Day</span>
-                      {rangeSort === 'avgPerDay' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {rangeSort === 'avgPerDay' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th
@@ -524,15 +524,15 @@ export function TimeAnalysisView({
                     <button
                       type="button"
                       onClick={() => handleToggleRangeSort('pnl')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Net PnL</span>
-                      {rangeSort === 'pnl' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {rangeSort === 'pnl' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#9FB0C7]/11">
+              <tbody className="divide-y divide-[#B8AED0]/11">
                 {sortedBuckets.map((b) => {
                   const isSelected = b.bucketIndex === selectedBucket.bucketIndex;
                   const hasTrades = b.totalTrades > 0;
@@ -545,22 +545,22 @@ export function TimeAnalysisView({
                       }}
                       className={`h-7 cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-[#2B4670]/42 text-[#F4F7FB]'
+                          ? 'bg-[#7C3AED]/42 text-[#F8F4FF]'
                           : hasTrades
-                            ? 'hover:bg-[#2B4670]/28 text-[#DCE4F0]'
-                            : 'hover:bg-[#2B4670]/18 text-[#8696AD]/75'
+                            ? 'hover:bg-[#7C3AED]/28 text-[#E4DCF0]'
+                            : 'hover:bg-[#7C3AED]/18 text-[#968CAD]/75'
                       }`}
                     >
                       <td className="px-2.5 whitespace-nowrap font-medium">
                         <span
                           className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${
                             isSelected
-                              ? 'bg-[#9FB0C7] shadow-[0_0_6px_#E6ECF5]'
+                              ? 'bg-[#B8AED0] shadow-[0_0_6px_#F2E9FF]'
                               : hasTrades
                                 ? b.winRate >= 50
-                                  ? 'bg-[#7DD3FC]'
-                                  : 'bg-[#fb7185]'
-                                : 'bg-[#9FB0C7]/24'
+                                  ? 'bg-[#FF9E44] shadow-[0_0_8px_rgba(255,158,68,0.35)]'
+                                  : 'bg-[#FF2A85]'
+                                : 'bg-[#B8AED0]/24'
                           }`}
                         />
                         {b.label}
@@ -570,26 +570,26 @@ export function TimeAnalysisView({
                       </td>
                       <td className="px-2 text-right whitespace-nowrap">
                         {b.closedTrades > 0 ? (
-                          <span className={b.winRate >= 50 ? 'text-[#7DD3FC]' : 'text-[#FB7185]'}>
+                          <span className={b.winRate >= 50 ? 'text-[#D946EF]' : 'text-[#FF2A85]'}>
                             {b.winRate.toFixed(1)}%
-                            <span className="text-[9px] text-[#8696AD] ml-1 hidden md:inline">
+                            <span className="text-[9px] text-[#968CAD] ml-1 hidden md:inline">
                               ({b.winningTrades}/{b.losingTrades})
                             </span>
                           </span>
                         ) : (
-                          <span className="text-[#8696AD]">—</span>
+                          <span className="text-[#968CAD]">—</span>
                         )}
                       </td>
                       <td
                         className="px-2 text-right whitespace-nowrap hidden md:table-cell text-[10px]"
                         title={`Buy WR: ${b.longWinRate.toFixed(1)}% | Sell WR: ${b.shortWinRate.toFixed(1)}%`}
                       >
-                        <span className="text-[#7DD3FC]">{b.longTrades}</span>
-                        <span className="text-[#8696AD]">/</span>
-                        <span className="text-[#FB7185]">{b.shortTrades}</span>
+                        <span className="text-[#D946EF]">{b.longTrades}</span>
+                        <span className="text-[#968CAD]">/</span>
+                        <span className="text-[#FF2A85]">{b.shortTrades}</span>
                       </td>
                       <td className="px-2 text-right whitespace-nowrap">
-                        <span className={b.tradeProbability > 0 ? 'text-[#FBBF24]' : 'text-[#8696AD]'}>
+                        <span className={b.tradeProbability > 0 ? 'text-[#FF9E44]' : 'text-[#968CAD]'}>
                           {b.tradeProbability.toFixed(1)}%
                         </span>
                       </td>
@@ -597,19 +597,19 @@ export function TimeAnalysisView({
                         {b.avgTradesPerDay.toFixed(2)}
                       </td>
                       <td className="px-2 text-right whitespace-nowrap hidden sm:table-cell text-[10px]">
-                        <span className="text-[#DCE4F0]">{b.daysWith1Trade}</span>
-                        <span className="text-[#8696AD]"> / </span>
-                        <span className="text-[#E6ECF5]">{b.daysWith2Trades}</span>
-                        <span className="text-[#8696AD]"> / </span>
-                        <span className="text-[#7DD3FC]">{b.daysWith3PlusTrades}</span>
+                        <span className="text-[#E4DCF0]">{b.daysWith1Trade}</span>
+                        <span className="text-[#968CAD]"> / </span>
+                        <span className="text-[#F2E9FF]">{b.daysWith2Trades}</span>
+                        <span className="text-[#968CAD]"> / </span>
+                        <span className="text-[#D946EF]">{b.daysWith3PlusTrades}</span>
                       </td>
                       <td
                         className={`px-2.5 text-right whitespace-nowrap font-medium ${
                           !hasTrades
-                            ? 'text-[#8696AD]'
+                            ? 'text-[#968CAD]'
                             : b.netPnl >= 0
-                              ? 'text-[#7DD3FC]'
-                              : 'text-[#FB7185]'
+                              ? 'text-[#D946EF]'
+                              : 'text-[#FF2A85]'
                         }`}
                       >
                         {hasTrades ? formatSigned(b.netPnl) : '0.00'}
@@ -624,17 +624,17 @@ export function TimeAnalysisView({
 
         {/* Right Pane: Selected 30m Deep-Dive + Every Minute Candle Breakdown */}
         <div
-          className="lg:col-span-5 min-h-0 flex flex-col overflow-hidden bg-[#090E18]/50"
+          className="lg:col-span-5 min-h-0 flex flex-col overflow-hidden bg-[#0D0A14]/50"
           data-testid="minute-breakdown-pane"
         >
           {/* Selected Range Header & Daily Distribution Summary */}
-          <div className="shrink-0 px-2.5 py-2 border-b border-[#9FB0C7]/18 space-y-1.5">
+          <div className="shrink-0 px-2.5 py-2 border-b border-[#B8AED0]/18 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold font-mono-tabular text-[#F4F7FB]">
+                <span className="text-xs font-semibold font-mono-tabular text-[#F8F4FF]">
                   {selectedBucket.label} UTC
                 </span>
-                <span className="text-[10px] font-mono-tabular text-[#8696AD]">
+                <span className="text-[10px] font-mono-tabular text-[#968CAD]">
                   PF {selectedBucket.profitFactor.toFixed(2)} · Exp {formatSigned(selectedBucket.avgPnl)}
                 </span>
               </div>
@@ -672,40 +672,40 @@ export function TimeAnalysisView({
             {/* Daily frequency & L/S stats strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] font-mono-tabular">
               <div className="chrome-surface-inset rounded px-2 py-1">
-                <div className="text-[#8696AD]">Trade Prob</div>
-                <div className="text-[#FBBF24] font-semibold">
+                <div className="text-[#968CAD]">Trade Prob</div>
+                <div className="text-[#FF9E44] font-semibold">
                   {selectedBucket.tradeProbability.toFixed(1)}%{' '}
-                  <span className="text-[#8696AD] font-normal">
+                  <span className="text-[#968CAD] font-normal">
                     ({selectedBucket.daysWithTrades}/{selectedBucket.daysWithCandles}d)
                   </span>
                 </div>
               </div>
 
               <div className="chrome-surface-inset rounded px-2 py-1">
-                <div className="text-[#8696AD]">1 / 2 / 3+ Trades/Day</div>
-                <div className="text-[#F4F7FB] font-semibold truncate" title={`0 trades: ${selectedBucket.daysWith0Trades}d | 1 trade: ${selectedBucket.daysWith1Trade}d (${pct1}%) | 2 trades: ${selectedBucket.daysWith2Trades}d (${pct2}%) | 3+ trades: ${selectedBucket.daysWith3PlusTrades}d (${pct3Plus}%) | Max in 1 day: ${selectedBucket.maxTradesInDay}`}>
+                <div className="text-[#968CAD]">1 / 2 / 3+ Trades/Day</div>
+                <div className="text-[#F8F4FF] font-semibold truncate" title={`0 trades: ${selectedBucket.daysWith0Trades}d | 1 trade: ${selectedBucket.daysWith1Trade}d (${pct1}%) | 2 trades: ${selectedBucket.daysWith2Trades}d (${pct2}%) | 3+ trades: ${selectedBucket.daysWith3PlusTrades}d (${pct3Plus}%) | Max in 1 day: ${selectedBucket.maxTradesInDay}`}>
                   {selectedBucket.daysWith1Trade} ({pct1}%) · {selectedBucket.daysWith2Trades} ({pct2}%) ·{' '}
                   {selectedBucket.daysWith3PlusTrades} ({pct3Plus}%)
                 </div>
               </div>
 
               <div className="chrome-surface-inset rounded px-2 py-1">
-                <div className="text-[#8696AD]">Avg/Day (Active)</div>
-                <div className="text-[#F4F7FB] font-semibold">
+                <div className="text-[#968CAD]">Avg/Day (Active)</div>
+                <div className="text-[#F8F4FF] font-semibold">
                   {selectedBucket.avgTradesPerDay.toFixed(2)}{' '}
-                  <span className="text-[#8696AD] font-normal">
+                  <span className="text-[#968CAD] font-normal">
                     ({selectedBucket.avgTradesOnActiveDays.toFixed(2)} · max {selectedBucket.maxTradesInDay})
                   </span>
                 </div>
               </div>
 
               <div className="chrome-surface-inset rounded px-2 py-1">
-                <div className="text-[#8696AD]">Buy / Sell WR</div>
-                <div className="text-[#F4F7FB] font-semibold">
-                  <span className="text-[#7DD3FC]">{selectedBucket.longWinRate.toFixed(0)}%</span>
-                  <span className="text-[#8696AD]"> ({selectedBucket.longTrades}) / </span>
-                  <span className="text-[#FB7185]">{selectedBucket.shortWinRate.toFixed(0)}%</span>
-                  <span className="text-[#8696AD]"> ({selectedBucket.shortTrades})</span>
+                <div className="text-[#968CAD]">Buy / Sell WR</div>
+                <div className="text-[#F8F4FF] font-semibold">
+                  <span className="text-[#D946EF]">{selectedBucket.longWinRate.toFixed(0)}%</span>
+                  <span className="text-[#968CAD]"> ({selectedBucket.longTrades}) / </span>
+                  <span className="text-[#FF2A85]">{selectedBucket.shortWinRate.toFixed(0)}%</span>
+                  <span className="text-[#968CAD]"> ({selectedBucket.shortTrades})</span>
                 </div>
               </div>
             </div>
@@ -721,10 +721,10 @@ export function TimeAnalysisView({
                         : 4;
                     const color =
                       m.totalTrades === 0
-                        ? 'bg-[#9FB0C7]/14'
+                        ? 'bg-[#B8AED0]/14'
                         : m.winRate >= 50
-                          ? 'bg-[#7DD3FC]'
-                          : 'bg-[#607FAD]';
+                          ? 'bg-[#FF9E44] shadow-[0_0_8px_rgba(255,158,68,0.35)]'
+                          : 'bg-[#9D4EDD]';
                     return (
                       <div
                         key={m.minuteOfDay}
@@ -739,7 +739,7 @@ export function TimeAnalysisView({
                     );
                   })}
                 </div>
-                <div className="flex justify-between text-[9px] font-mono-tabular text-[#8696AD] mt-0.5">
+                <div className="flex justify-between text-[9px] font-mono-tabular text-[#968CAD] mt-0.5">
                   <span>{selectedBucket.startLabel}</span>
                   <span>+15m</span>
                   <span>{selectedBucket.endLabel}</span>
@@ -754,36 +754,36 @@ export function TimeAnalysisView({
               className="w-full text-left border-collapse text-[11px] font-mono-tabular"
               data-testid="minute-candles-table"
             >
-              <thead className="sticky top-0 bg-[#0D1422]/96 backdrop-blur-sm border-b border-[#9FB0C7]/18 text-[10px] text-[#8696AD] z-10">
+              <thead className="sticky top-0 bg-[#120E1E]/96 backdrop-blur-sm border-b border-[#B8AED0]/18 text-[10px] text-[#968CAD] z-10">
                 <tr>
                   <th className="py-1.5 px-2.5 font-medium">
                     <button
                       type="button"
                       onClick={() => handleToggleMinuteSort('time')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Candle</span>
-                      {minuteSort === 'time' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {minuteSort === 'time' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th className="py-1.5 px-2 font-medium text-right">
                     <button
                       type="button"
                       onClick={() => handleToggleMinuteSort('trades')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Trades</span>
-                      {minuteSort === 'trades' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {minuteSort === 'trades' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th className="py-1.5 px-2 font-medium text-right">
                     <button
                       type="button"
                       onClick={() => handleToggleMinuteSort('winRate')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Win Rate</span>
-                      {minuteSort === 'winRate' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {minuteSort === 'winRate' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th className="py-1.5 px-2 font-medium text-right">W / L</th>
@@ -797,25 +797,25 @@ export function TimeAnalysisView({
                     <button
                       type="button"
                       onClick={() => handleToggleMinuteSort('prob')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Prob %</span>
-                      {minuteSort === 'prob' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {minuteSort === 'prob' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                   <th className="py-1.5 px-2.5 font-medium text-right">
                     <button
                       type="button"
                       onClick={() => handleToggleMinuteSort('pnl')}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F7FB] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F8F4FF] cursor-pointer"
                     >
                       <span>Net PnL</span>
-                      {minuteSort === 'pnl' && <ArrowDownUp className="w-2.5 h-2.5 text-[#E6ECF5]" />}
+                      {minuteSort === 'pnl' && <ArrowDownUp className="w-2.5 h-2.5 text-[#F2E9FF]" />}
                     </button>
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#9FB0C7]/11">
+              <tbody className="divide-y divide-[#B8AED0]/11">
                 {(rightMode === 'rangeMinutes' ? sortedMinutes : topAllMinutes).map((m) => {
                   const hasTrades = m.totalTrades > 0;
                   return (
@@ -833,18 +833,18 @@ export function TimeAnalysisView({
                         rightMode === 'topAllMinutes' ? 'cursor-pointer' : ''
                       } ${
                         hasTrades
-                          ? 'hover:bg-[#2B4670]/28 text-[#DCE4F0]'
-                          : 'text-[#8696AD]/60'
+                          ? 'hover:bg-[#7C3AED]/28 text-[#E4DCF0]'
+                          : 'text-[#968CAD]/60'
                       }`}
                       title={`Candle ${m.label} UTC · L: ${m.longTrades}, S: ${m.shortTrades} · Days w/ trade: ${m.daysWithTrades}/${m.daysWithCandles} · Avg PnL: ${formatSigned(m.avgPnl)}`}
                     >
                       <td className="px-2.5 whitespace-nowrap font-medium">{m.label}</td>
-                      <td className="px-2 text-right whitespace-nowrap text-[#F4F7FB]">
+                      <td className="px-2 text-right whitespace-nowrap text-[#F8F4FF]">
                         {m.totalTrades.toLocaleString()}
                       </td>
                       <td className="px-2 text-right whitespace-nowrap">
                         {m.closedTrades > 0 ? (
-                          <span className={m.winRate >= 50 ? 'text-[#7DD3FC]' : 'text-[#FB7185]'}>
+                          <span className={m.winRate >= 50 ? 'text-[#D946EF]' : 'text-[#FF2A85]'}>
                             {m.winRate.toFixed(1)}%
                           </span>
                         ) : (
@@ -852,20 +852,20 @@ export function TimeAnalysisView({
                         )}
                       </td>
                       <td className="px-2 text-right whitespace-nowrap text-[10px]">
-                        <span className="text-[#7DD3FC]">{m.winningTrades}</span>
-                        <span className="text-[#8696AD]">/</span>
-                        <span className="text-[#FB7185]">{m.losingTrades}</span>
+                        <span className="text-[#D946EF]">{m.winningTrades}</span>
+                        <span className="text-[#968CAD]">/</span>
+                        <span className="text-[#FF2A85]">{m.losingTrades}</span>
                       </td>
                       <td
                         className="px-2 text-right whitespace-nowrap text-[10px]"
                         title={`Buy WR: ${m.longWinRate.toFixed(1)}% | Sell WR: ${m.shortWinRate.toFixed(1)}%`}
                       >
-                        <span className="text-[#7DD3FC]">{m.longTrades}</span>
-                        <span className="text-[#8696AD]">/</span>
-                        <span className="text-[#FB7185]">{m.shortTrades}</span>
+                        <span className="text-[#D946EF]">{m.longTrades}</span>
+                        <span className="text-[#968CAD]">/</span>
+                        <span className="text-[#FF2A85]">{m.shortTrades}</span>
                       </td>
                       <td className="px-2 text-right whitespace-nowrap">
-                        <span className={m.tradeProbability > 0 ? 'text-[#FBBF24]' : ''}>
+                        <span className={m.tradeProbability > 0 ? 'text-[#FF9E44]' : ''}>
                           {m.tradeProbability.toFixed(1)}%
                         </span>
                       </td>
@@ -874,8 +874,8 @@ export function TimeAnalysisView({
                           !hasTrades
                             ? ''
                             : m.netPnl >= 0
-                              ? 'text-[#7DD3FC]'
-                              : 'text-[#FB7185]'
+                              ? 'text-[#D946EF]'
+                              : 'text-[#FF2A85]'
                         }`}
                       >
                         {hasTrades ? formatSigned(m.netPnl) : '0.00'}

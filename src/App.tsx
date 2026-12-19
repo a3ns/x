@@ -112,13 +112,13 @@ class TerminalErrorBoundary extends Component<
   render() {
     if (this.state.errorMessage) {
       return (
-        <div className="min-h-screen w-screen bg-[#06090F] text-[#F4F7FB] flex items-center justify-center p-6">
-          <div className="max-w-md w-full chrome-glass-strong border border-[#FB7185]/45 rounded-xl p-5 space-y-3">
-            <div className="flex items-center gap-2 text-[#FB7185] text-sm font-semibold">
+        <div className="min-h-screen w-screen bg-[#08070B] text-[#F8F4FF] flex items-center justify-center p-6">
+          <div className="max-w-md w-full chrome-glass-strong border border-[#FF2A85]/45 rounded-xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-[#FF2A85] text-sm font-semibold">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>Workspace Recovery</span>
             </div>
-            <p className="text-xs text-[#A9B7CC] leading-relaxed">{this.state.errorMessage}</p>
+            <p className="text-xs text-[#A79FB8] leading-relaxed">{this.state.errorMessage}</p>
             <button
               type="button"
               onClick={() => {
@@ -2258,7 +2258,7 @@ export default function App() {
     <TerminalErrorBoundary onReset={handleResetWorkspace}>
       <AmbientBackground />
       <div
-        className={`relative z-0 w-screen bg-transparent text-[#F4F7FB] flex flex-col p-2 gap-2 ${
+        className={`relative z-0 w-screen bg-transparent text-[#F8F4FF] flex flex-col p-2 gap-2 ${
           isChartFullscreen
             ? 'h-screen overflow-hidden'
             : 'min-h-screen lg:h-screen overflow-y-auto lg:overflow-hidden'
@@ -2451,12 +2451,12 @@ export default function App() {
           <header className="h-12 shrink-0 chrome-header-bar rounded-xl px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="relative flex items-center gap-2 shrink-0">
-                <div className="relative flex items-center justify-center w-6 h-6 rounded-md bg-[#0D1422]/85 border border-[#9FB0C7]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
-                  <ChartIcon className="w-3.5 h-3.5 text-[#E6ECF5]" />
+                <div className="relative flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.06] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_16px_rgba(217,70,239,0.32)]">
+                  <ChartIcon className="w-3.5 h-3.5 text-[#FFE5B4]" />
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <h1 className="font-display text-lg font-extrabold tracking-wider uppercase leading-none chrome-text-metallic whitespace-nowrap">
-                    QuantForge<span className="hidden sm:inline"> Terminal</span>
+                  <h1 className="font-display text-lg font-extrabold leading-none chrome-text-metallic whitespace-nowrap">
+                    DOEPU
                   </h1>
                   <ChromeSparkle size={12} className="-mt-2 hidden sm:inline-block" delay="-1.2s" />
                   <span
@@ -2467,18 +2467,18 @@ export default function App() {
                   </span>
                 </div>
               </div>
-              <span className="hidden md:inline text-[#9FB0C7]/28" aria-hidden="true">
+              <span className="hidden md:inline text-white/20" aria-hidden="true">
                 |
               </span>
-              <div className="hidden md:flex items-center gap-2 text-xs text-[#8696AD] truncate">
-                <span className="text-[#DCE4F0] font-mono-tabular truncate">{dataset.name}</span>
+              <div className="hidden md:flex items-center gap-2 text-xs text-[#968CAD] truncate">
+                <span className="text-[#E4DCF0] font-mono-tabular truncate">{dataset.name}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular text-[#7DD3FC] font-medium">
+                <span className="font-mono-tabular text-[#D946EF] font-medium">
                   {activeTimeframe}
                   {sourceTimeframe !== activeTimeframe ? ` (${sourceTimeframe})` : ''}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular text-[#A9B7CC]">
+                <span className="font-mono-tabular text-[#A79FB8]">
                   {chartCandlesAll.length.toLocaleString()} bars
                 </span>
               </div>
@@ -2492,7 +2492,7 @@ export default function App() {
                 aria-label="Upload CSV"
                 className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-60 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-[#E6ECF5]" />
+                <Upload className="w-3.5 h-3.5 text-[#F2E9FF]" />
                 <span className="hidden sm:inline">
                   {isParsingCsv
                     ? `Parsing${parseProgress !== null ? ` ${parseProgress}%` : '...'}`
@@ -2510,7 +2510,7 @@ export default function App() {
                   title="Browse CSV files in Google Drive and save directly into project data/ folder"
                   className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-50 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <CloudDownload className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                  <CloudDownload className="w-3.5 h-3.5 text-[#D946EF]" />
                   <span className="hidden sm:inline">Drive → data/</span>
                 </button>
               )}
@@ -2523,7 +2523,7 @@ export default function App() {
                 title="Save loaded CSV candles to browser library (choose timeframe 1s–12M)"
                 className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-50 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Save className="w-3.5 h-3.5 text-[#9FB0C7]" />
+                <Save className="w-3.5 h-3.5 text-[#B8AED0]" />
                 <span className="hidden sm:inline">Save CSV</span>
               </button>
 
@@ -2539,7 +2539,7 @@ export default function App() {
                 }`}
               >
                 <InfinityIcon
-                  className={`w-3.5 h-3.5 ${ignoreDateRange ? 'text-[#06090F]' : 'text-[#A9B7CC]'}`}
+                  className={`w-3.5 h-3.5 ${ignoreDateRange ? 'text-[#F8F4FF]' : 'text-[#A79FB8]'}`}
                 />
                 <span>Any Time</span>
               </button>
@@ -2551,9 +2551,9 @@ export default function App() {
                 className="btn-chrome-secondary hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {effectiveShowBoxes ? (
-                  <Eye className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                  <Eye className="w-3.5 h-3.5 text-[#FF9E44]" />
                 ) : (
-                  <EyeOff className="w-3.5 h-3.5 text-[#8696AD]" />
+                  <EyeOff className="w-3.5 h-3.5 text-[#968CAD]" />
                 )}
                 <span>TP/SL Boxes</span>
               </button>
@@ -2578,9 +2578,9 @@ export default function App() {
                 disabled={isRunningBacktest || isParsingCsv || dataset.candles.length === 0}
                 data-testid="header-live-mode-btn"
                 title="Apply your pasted Pine strategy and launch causal Live Mode backtest from candle 1"
-                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border-[#7DD3FC]/55 text-[#C2EBFF] disabled:opacity-50 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border-[#D946EF]/55 text-[#FFE5B4] disabled:opacity-50 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7DD3FC] shadow-[0_0_8px_#7DD3FC]" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF2A85] shadow-[0_0_10px_#FF2A85]" aria-hidden="true" />
                 <span className="hidden sm:inline">Live Mode</span>
                 <span className="sm:hidden">Live</span>
               </button>
@@ -2613,7 +2613,7 @@ export default function App() {
 
             {!isChartFullscreen && csvError && (
               <div
-                className="shrink-0 chrome-glass border-[#FB7185]/60 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs text-[#FB7185]"
+                className="shrink-0 chrome-glass border-[#FF2A85]/60 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs text-[#FF2A85]"
                 role="alert"
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -2623,7 +2623,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setCsvError(null)}
-                  className="text-[11px] text-[#A9B7CC] hover:text-[#F4F7FB] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-[11px] text-[#A79FB8] hover:text-[#F8F4FF] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -2632,14 +2632,14 @@ export default function App() {
 
             {!isChartFullscreen && pendingSavePrompt && !isParsingCsv && (
               <div
-                className="shrink-0 chrome-glass border-[#7DD3FC]/45 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
+                className="shrink-0 chrome-glass border-[#D946EF]/45 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
                 role="status"
                 data-testid="save-uploaded-banner"
               >
-                <div className="flex items-center gap-2 text-[#A9B7CC] min-w-0">
-                  <Save className="w-4 h-4 text-[#7DD3FC] shrink-0" />
+                <div className="flex items-center gap-2 text-[#A79FB8] min-w-0">
+                  <Save className="w-4 h-4 text-[#D946EF] shrink-0" />
                   <span className="truncate">
-                    Loaded <strong className="text-[#F4F7FB]">{dataset.name}</strong> (
+                    Loaded <strong className="text-[#F8F4FF]">{dataset.name}</strong> (
                     {dataset.candles.length.toLocaleString()} candles, detected {sourceTimeframe}).
                     Save it to your local library so you don&apos;t need to re-upload later?
                   </span>
@@ -2655,7 +2655,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setPendingSavePrompt(false)}
-                    className="text-[11px] text-[#8696AD] hover:text-[#F4F7FB] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="text-[11px] text-[#968CAD] hover:text-[#F8F4FF] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Dismiss
                   </button>
@@ -2665,11 +2665,11 @@ export default function App() {
 
             {!isChartFullscreen && dateMismatch && !isRunningBacktest && (
               <div
-                className="shrink-0 chrome-glass border-[#9FB0C7]/45 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
+                className="shrink-0 chrome-glass border-[#B8AED0]/45 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
                 role="status"
               >
-                <div className="flex items-center gap-2 text-[#A9B7CC] min-w-0">
-                  <CalendarClock className="w-4 h-4 text-[#E6ECF5] shrink-0" />
+                <div className="flex items-center gap-2 text-[#A79FB8] min-w-0">
+                  <CalendarClock className="w-4 h-4 text-[#F2E9FF] shrink-0" />
                   <span className="truncate">
                     0 bars fall inside the script&apos;s Start/End Date inputs. Fit the date range to
                     match your uploaded CSV ({new Date(dataset.startTime * 1000).toISOString().slice(0, 10)}{' '}

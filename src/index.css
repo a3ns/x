@@ -2,45 +2,61 @@
 
 @layer base {
   :root {
-    --font-display: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+    --font-display: 'Syne', 'Plus Jakarta Sans', sans-serif;
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Y2K Liquid Chrome & Midnight Steel Design Tokens */
-    --bg-obsidian: #06090F;
-    --bg-steel: #0D1422;
-    --bg-steel-deep: #090E18;
+    /* Ethereal Void / Neon Chromatic Glow Design Tokens */
+    --bg-void: #08070B;
+    --bg-void-deep: #0D0A14;
+    --bg-obsidian: #08070B;
+    --bg-steel: #0D0A14;
+    --bg-steel-deep: #0B0812;
 
-    --surface-chrome-glass: rgba(18, 27, 45, 0.72);
-    --surface-chrome-glass-strong: rgba(13, 20, 34, 0.88);
-    --surface-chrome-inset: rgba(9, 14, 24, 0.76);
-    --surface-chrome-hover: rgba(34, 52, 82, 0.56);
+    /* Chromatic Spectrum */
+    --accent-violet: #7C3AED;
+    --accent-purple: #9D4EDD;
+    --accent-magenta: #D946EF;
+    --accent-pink: #FF2A85;
+    --accent-solar: #FF9E44;
+    --accent-solar-pale: #FFE5B4;
 
-    --chrome-silver: #E6ECF5;
-    --chrome-aluminum: #9FB0C7;
-    --chrome-cobalt: #2B4670;
-    --chrome-ice: #9AD9FF;
-    --chrome-cobalt-bright: #4D74B0;
+    /* Glow Intensities (tweak from one place) */
+    --glow-opacity-ambient: 0.42;
+    --glow-opacity-border: 0.5;
+    --grain-opacity: 0.04;
 
-    --text-primary: #F4F7FB;
-    --text-secondary: #A9B7CC;
-    /* Base muted token (#687890) retained for decorative motifs; dense UI labels use --text-muted-readable (#8696AD) for WCAG AA contrast */
-    --text-muted: #687890;
-    --text-muted-readable: #8696AD;
+    /* Frosted Dark Glass Surfaces */
+    --surface-glass: rgba(255, 255, 255, 0.03);
+    --surface-glass-strong: rgba(13, 10, 20, 0.86);
+    --surface-glass-inset: rgba(8, 7, 11, 0.62);
+    --surface-glass-hover: rgba(124, 58, 237, 0.12);
 
-    --border-specular: linear-gradient(
+    /* Typography Hierarchy */
+    --text-primary: #F8F4FF;
+    --text-secondary: #A79FB8;
+    --text-muted: #8E84A3;
+    --text-muted-readable: #968CAD;
+
+    /* Luminous Borders */
+    --border-luminous: linear-gradient(
       135deg,
-      rgba(230, 236, 245, 0.55),
-      rgba(43, 70, 112, 0.25),
-      rgba(230, 236, 245, 0.35)
+      rgba(248, 244, 255, 0.24),
+      rgba(217, 70, 239, 0.16) 45%,
+      rgba(255, 158, 68, 0.16) 78%,
+      rgba(124, 58, 237, 0.28)
     );
-    --border-hairline: rgba(159, 176, 199, 0.22);
-    --border-hairline-soft: rgba(159, 176, 199, 0.14);
+    --border-hairline: rgba(255, 255, 255, 0.1);
+    --border-hairline-soft: rgba(255, 255, 255, 0.07);
 
-    --semantic-win: #7DD3FC;
-    --semantic-win-bright: #C2EBFF;
-    --semantic-loss: #FB7185;
-    --semantic-amber: #FBBF24;
+    /* Motion */
+    --ease-ethereal: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Semantic Trading Accents */
+    --semantic-win: #FFE5B4;
+    --semantic-win-bright: #FF9E44;
+    --semantic-loss: #FF2A85;
+    --semantic-amber: #FF9E44;
   }
 
   html,
@@ -51,16 +67,22 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: var(--bg-obsidian);
+    background-color: var(--bg-void);
     color: var(--text-primary);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: var(--accent-magenta);
+    color: var(--bg-void);
   }
 }
 
 @layer components {
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0.04em;
+    letter-spacing: -0.04em;
   }
 
   .font-mono-tabular {
@@ -72,24 +94,31 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Metallic chrome text-clip gradient with crisp fallback */
-  .chrome-text-metallic {
-    color: var(--chrome-silver);
+  /* Luminous Display Gradient Text with radiating magenta aura */
+  .chrome-text-metallic,
+  .void-gradient-text {
+    color: var(--text-primary);
     background: linear-gradient(
-      180deg,
+      to bottom,
       #FFFFFF 0%,
-      #E6ECF5 38%,
-      #9FB0C7 62%,
-      #E6ECF5 84%,
-      #6C89B5 100%
+      #FFE5B4 42%,
+      #FF9E44 70%,
+      #D946EF 100%
     );
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 1px 10px rgba(230, 236, 245, 0.2));
+    filter: drop-shadow(0 0 22px rgba(217, 70, 239, 0.45));
   }
 
-  /* Specular 1px rounded metallic border overlay (preserves border-radius + backdrop-filter) */
+  .void-display-glow {
+    letter-spacing: -0.04em;
+    text-shadow:
+      0 0 25px rgba(217, 70, 239, 0.45),
+      0 0 54px rgba(124, 58, 237, 0.25);
+  }
+
+  /* Frosted Obsidian Glass Cards & Containers */
   .chrome-glass,
   .chrome-glass-strong,
   .chrome-border-specular {
@@ -97,26 +126,49 @@
   }
 
   .chrome-glass {
-    background: var(--surface-chrome-glass);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid rgba(159, 176, 199, 0.14);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.042) 0%,
+      rgba(255, 255, 255, 0.018) 100%
+    );
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      inset 0 -1px 0 rgba(43, 70, 112, 0.35),
-      0 14px 34px rgba(3, 5, 10, 0.58);
+      inset 0 1px 0 rgba(248, 244, 255, 0.14),
+      inset 0 -1px 0 rgba(124, 58, 237, 0.14),
+      0 14px 36px rgba(4, 3, 8, 0.62);
+    transition:
+      border-color 280ms var(--ease-ethereal),
+      box-shadow 280ms var(--ease-ethereal),
+      transform 280ms var(--ease-ethereal),
+      background-color 280ms var(--ease-ethereal);
+  }
+
+  .chrome-glass:hover {
+    border-color: rgba(217, 70, 239, 0.34);
+    box-shadow:
+      inset 0 1px 0 rgba(248, 244, 255, 0.2),
+      0 16px 40px rgba(4, 3, 8, 0.68),
+      0 0 28px rgba(124, 58, 237, 0.16);
   }
 
   .chrome-glass-strong {
-    background: var(--surface-chrome-glass-strong);
-    backdrop-filter: blur(22px) saturate(150%);
-    -webkit-backdrop-filter: blur(22px) saturate(150%);
-    border: 1px solid rgba(230, 236, 245, 0.2);
+    background: linear-gradient(
+      180deg,
+      rgba(19, 14, 30, 0.92) 0%,
+      rgba(11, 8, 18, 0.95) 100%
+    );
+    backdrop-filter: blur(26px) saturate(155%);
+    -webkit-backdrop-filter: blur(26px) saturate(155%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      inset 0 -1px 0 rgba(43, 70, 112, 0.45),
-      0 26px 64px rgba(2, 4, 9, 0.8),
-      0 0 42px rgba(43, 70, 112, 0.22);
+      inset 0 1px 0 rgba(248, 244, 255, 0.22),
+      inset 0 -1px 0 rgba(217, 70, 239, 0.2),
+      0 28px 72px rgba(3, 2, 7, 0.86),
+      0 0 60px rgba(124, 58, 237, 0.22),
+      0 0 110px rgba(217, 70, 239, 0.12);
+    animation: voidRevealIn 320ms var(--ease-ethereal) both;
   }
 
   .chrome-glass::before,
@@ -127,7 +179,8 @@
     inset: 0;
     padding: 1px;
     border-radius: inherit;
-    background: var(--border-specular);
+    background: var(--border-luminous);
+    opacity: 0.72;
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
@@ -135,98 +188,129 @@
     mask-composite: exclude;
     pointer-events: none;
     z-index: 1;
+    transition: opacity 280ms var(--ease-ethereal);
+  }
+
+  .chrome-glass:hover::before {
+    opacity: 1;
   }
 
   .chrome-glass-strong::before {
     background: linear-gradient(
       135deg,
-      rgba(230, 236, 245, 0.68),
-      rgba(43, 70, 112, 0.32),
-      rgba(230, 236, 245, 0.48)
+      rgba(255, 229, 180, 0.42),
+      rgba(217, 70, 239, 0.34) 48%,
+      rgba(124, 58, 237, 0.48) 100%
     );
+    opacity: 0.9;
   }
 
-  /* Hairline bottom specular border for navbar/headers */
+  /* Subtle KPI hover lift card */
+  .void-kpi-card {
+    transition:
+      transform 260ms var(--ease-ethereal),
+      border-color 260ms var(--ease-ethereal),
+      box-shadow 260ms var(--ease-ethereal),
+      background-color 260ms var(--ease-ethereal);
+  }
+
+  .void-kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(217, 70, 239, 0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 229, 180, 0.24),
+      0 12px 30px rgba(8, 7, 11, 0.7),
+      0 0 24px rgba(217, 70, 239, 0.22);
+  }
+
+  /* Floating Glassmorphic Sticky Top Bar */
   .chrome-header-bar {
     position: relative;
     background: linear-gradient(
       180deg,
-      rgba(22, 33, 55, 0.82) 0%,
-      rgba(13, 20, 34, 0.78) 100%
+      rgba(20, 14, 34, 0.74) 0%,
+      rgba(11, 8, 18, 0.72) 100%
     );
-    backdrop-filter: blur(20px) saturate(145%);
-    -webkit-backdrop-filter: blur(20px) saturate(145%);
-    border: 1px solid rgba(159, 176, 199, 0.16);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 10px 28px rgba(3, 5, 10, 0.52);
+      inset 0 1px 0 rgba(248, 244, 255, 0.18),
+      0 12px 36px rgba(4, 3, 8, 0.6),
+      0 0 40px rgba(124, 58, 237, 0.12);
   }
 
   .chrome-header-bar::after {
     content: '';
     position: absolute;
-    left: 8px;
-    right: 8px;
+    left: 14px;
+    right: 14px;
     bottom: 0;
     height: 1px;
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(230, 236, 245, 0.55) 28%,
-      rgba(159, 176, 199, 0.38) 50%,
-      rgba(43, 70, 112, 0.65) 74%,
+      rgba(124, 58, 237, 0.55) 22%,
+      rgba(217, 70, 239, 0.72) 48%,
+      rgba(255, 158, 68, 0.58) 74%,
       transparent 100%
     );
     pointer-events: none;
   }
 
   .chrome-surface-inset {
-    background: var(--surface-chrome-inset);
+    background: var(--surface-glass-inset);
     border: 1px solid var(--border-hairline-soft);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(248, 244, 255, 0.06);
   }
 
-  /* Dark steel form inputs with bright silver focus rings */
+  /* Dark Obsidian Inputs with Luminous Violet/Magenta Focus Rings */
   .chrome-input {
-    background: rgba(9, 14, 24, 0.86);
-    border: 1px solid rgba(159, 176, 199, 0.2);
+    background: rgba(10, 8, 16, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--text-primary);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    transition:
+      border-color 200ms var(--ease-ethereal),
+      box-shadow 200ms var(--ease-ethereal),
+      background-color 200ms var(--ease-ethereal);
   }
 
   .chrome-input::placeholder {
-    color: #8091A8;
+    color: #8E84A3;
   }
 
   .chrome-input:focus {
     outline: none;
-    border-color: rgba(230, 236, 245, 0.72);
+    border-color: rgba(217, 70, 239, 0.72);
     box-shadow:
-      0 0 0 1px rgba(230, 236, 245, 0.42),
-      0 0 14px rgba(159, 176, 199, 0.2),
-      inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      0 0 0 1px rgba(217, 70, 239, 0.36),
+      0 0 20px rgba(217, 70, 239, 0.2),
+      inset 0 1px 2px rgba(0, 0, 0, 0.32);
   }
 
-  /* Primary brushed-chrome / cobalt pill CTA with hover specular sweep */
+  /* Primary Luminous Off-White CTA with Warm Solar / Violet Outer Glow */
   .btn-chrome-primary {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
       135deg,
-      #2B4670 0%,
-      #496A9C 42%,
-      #9FB0C7 76%,
-      #E6ECF5 100%
+      #F8F4FF 0%,
+      #FFF4E6 55%,
+      #FFE5B4 100%
     );
-    color: #06090F;
-    border: 1px solid rgba(230, 236, 245, 0.68);
+    color: #08070B;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.85);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.58),
-      inset 0 -1px 0 rgba(13, 20, 34, 0.35),
-      0 4px 16px rgba(43, 70, 112, 0.42),
-      0 0 12px rgba(230, 236, 245, 0.14);
-    transition: transform 160ms ease, box-shadow 200ms ease, filter 180ms ease, opacity 150ms ease;
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 4px 18px rgba(217, 70, 239, 0.34),
+      0 0 26px rgba(255, 158, 68, 0.26);
+    transition:
+      transform 220ms var(--ease-ethereal),
+      box-shadow 260ms var(--ease-ethereal),
+      filter 200ms var(--ease-ethereal),
+      opacity 180ms ease;
   }
 
   .btn-chrome-primary::after {
@@ -235,96 +319,130 @@
     inset: 0;
     background: linear-gradient(
       110deg,
-      transparent 20%,
-      rgba(255, 255, 255, 0.52) 48%,
-      transparent 72%
+      transparent 18%,
+      rgba(217, 70, 239, 0.28) 46%,
+      rgba(255, 158, 68, 0.32) 56%,
+      transparent 76%
     );
-    transform: translateX(-125%);
-    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(-130%);
+    transition: transform 560ms var(--ease-ethereal);
     pointer-events: none;
   }
 
   .btn-chrome-primary:hover:not(:disabled)::after {
-    transform: translateX(125%);
+    transform: translateX(130%);
   }
 
   .btn-chrome-primary:hover:not(:disabled) {
-    filter: brightness(1.06);
+    transform: translateY(-1px);
+    filter: brightness(1.03);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.72),
-      0 0 22px rgba(159, 176, 199, 0.45),
-      0 0 36px rgba(43, 70, 112, 0.42);
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 0 28px rgba(217, 70, 239, 0.56),
+      0 0 46px rgba(255, 158, 68, 0.42),
+      0 0 70px rgba(124, 58, 237, 0.32);
+  }
+
+  .btn-chrome-primary:active:not(:disabled) {
+    transform: translateY(0);
   }
 
   .btn-chrome-primary:focus-visible {
     outline: none;
     box-shadow:
-      0 0 0 2px #06090F,
-      0 0 0 4px #E6ECF5,
-      0 0 22px rgba(159, 176, 199, 0.45);
+      0 0 0 2px #08070B,
+      0 0 0 4px #D946EF,
+      0 0 28px rgba(217, 70, 239, 0.55);
   }
 
-  /* Secondary dark steel glass button */
+  /* Secondary Translucent Glass Button with Neon Sweep Hover */
   .btn-chrome-secondary {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+    color: #E4DCF0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition:
+      background-color 220ms var(--ease-ethereal),
+      border-color 220ms var(--ease-ethereal),
+      color 220ms var(--ease-ethereal),
+      box-shadow 240ms var(--ease-ethereal),
+      transform 220ms var(--ease-ethereal);
+  }
+
+  .btn-chrome-secondary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     background: linear-gradient(
-      180deg,
-      rgba(26, 38, 62, 0.68) 0%,
-      rgba(13, 20, 34, 0.78) 100%
+      105deg,
+      transparent 16%,
+      rgba(217, 70, 239, 0.2) 48%,
+      rgba(255, 158, 68, 0.18) 62%,
+      transparent 82%
     );
-    color: #DCE4F0;
-    border: 1px solid rgba(159, 176, 199, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    transform: translateX(-125%);
+    transition: transform 520ms var(--ease-ethereal);
+    pointer-events: none;
+  }
+
+  .btn-chrome-secondary:hover:not(:disabled)::after {
+    transform: translateX(125%);
   }
 
   .btn-chrome-secondary:hover:not(:disabled) {
-    background: linear-gradient(
-      180deg,
-      rgba(38, 56, 89, 0.78) 0%,
-      rgba(20, 31, 52, 0.88) 100%
-    );
-    border-color: rgba(230, 236, 245, 0.48);
-    color: #F4F7FB;
+    background: rgba(124, 58, 237, 0.14);
+    border-color: rgba(217, 70, 239, 0.54);
+    color: #F8F4FF;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 0 14px rgba(159, 176, 199, 0.18);
+      inset 0 1px 0 rgba(248, 244, 255, 0.2),
+      0 0 18px rgba(217, 70, 239, 0.24);
   }
 
   .btn-chrome-secondary:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px #06090F, 0 0 0 4px rgba(230, 236, 245, 0.78);
+    box-shadow:
+      0 0 0 2px #08070B,
+      0 0 0 4px rgba(217, 70, 239, 0.78);
   }
 
-  /* Active brushed-chrome pill tab state */
+  /* Active Tab Indicator — Glowing Magenta / Violet */
   .chrome-tab-active {
     background: linear-gradient(
       135deg,
-      rgba(43, 70, 112, 0.92) 0%,
-      rgba(104, 134, 178, 0.86) 62%,
-      rgba(230, 236, 245, 0.92) 100%
+      rgba(124, 58, 237, 0.9) 0%,
+      rgba(217, 70, 239, 0.88) 64%,
+      rgba(255, 42, 133, 0.82) 100%
     );
-    color: #06090F;
+    color: #F8F4FF;
     font-weight: 600;
-    border: 1px solid rgba(230, 236, 245, 0.65);
+    border: 1px solid rgba(255, 229, 180, 0.45);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 0 14px rgba(159, 176, 199, 0.28);
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 0 18px rgba(217, 70, 239, 0.42),
+      0 0 32px rgba(124, 58, 237, 0.26);
+    transition:
+      box-shadow 240ms var(--ease-ethereal),
+      filter 220ms var(--ease-ethereal);
   }
 
-  /* Liquid-sheen animated progress / meter fill */
+  /* Chromatic Liquid-Sheen Progress Fill */
   .chrome-progress-fill {
     position: relative;
     overflow: hidden;
     background: linear-gradient(
       90deg,
-      #2B4670 0%,
-      #5B82B8 38%,
-      #9FB0C7 68%,
-      #E6ECF5 100%
+      #7C3AED 0%,
+      #D946EF 38%,
+      #FF2A85 62%,
+      #FF9E44 86%,
+      #FFE5B4 100%
     );
     box-shadow:
-      0 0 12px rgba(159, 176, 199, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      0 0 16px rgba(217, 70, 239, 0.48),
+      0 0 24px rgba(255, 158, 68, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
   }
 
   .chrome-progress-fill::after {
@@ -334,61 +452,74 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(255, 255, 255, 0.55) 50%,
+      rgba(255, 255, 255, 0.62) 50%,
       transparent 100%
     );
-    animation: chromeLiquidSheen 2.1s linear infinite;
+    animation: voidLiquidSheen 2s linear infinite;
   }
 
   .chrome-metric-glow {
-    text-shadow: 0 0 18px rgba(230, 236, 245, 0.24);
+    text-shadow:
+      0 0 20px rgba(217, 70, 239, 0.38),
+      0 0 36px rgba(255, 158, 68, 0.16);
   }
 
-  /* Decorative Y2K hairline corner stamp */
+  /* Decorative retro-futuristic micro stamp */
   .chrome-stamp-777 {
     font-family: var(--font-display);
-    letter-spacing: 0.14em;
-    color: #9FB0C7;
-    border: 1px solid rgba(159, 176, 199, 0.24);
-    background: rgba(13, 20, 34, 0.58);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    letter-spacing: 0.12em;
+    color: #FFE5B4;
+    border: 1px solid rgba(217, 70, 239, 0.36);
+    background: rgba(124, 58, 237, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 229, 180, 0.2),
+      0 0 12px rgba(217, 70, 239, 0.2);
   }
 
-  /* Halftone dot-matrix mesh overlay (~0.16 opacity) */
-  .chrome-halftone-overlay {
-    background-image: radial-gradient(
-      rgba(230, 236, 245, 0.42) 0.8px,
-      transparent 0.9px
-    );
-    background-size: 16px 16px;
-    opacity: 0.16;
+  /* Subtle fade-up + blur-to-sharp entrance */
+  .void-reveal {
+    animation: voidRevealIn 420ms var(--ease-ethereal) both;
   }
 
-  /* Subtle anti-banding noise overlay */
-  .chrome-noise-overlay {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Fixed full-screen analog film grain/noise overlay (opacity: 0.04) */
+  .void-film-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-repeat: repeat;
-    background-size: 180px 180px;
-    opacity: 0.032;
+    background-size: 200px 200px;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: screen;
   }
 
-  .chrome-ribbon-animate {
-    animation: chromeRibbonDrift 24s ease-in-out infinite;
+  .void-aura-beam {
+    animation: voidAuraDrift 20s ease-in-out infinite;
     will-change: transform, opacity;
   }
 
-  .chrome-bloom-animate {
-    animation: chromeBloomPulse 18s ease-in-out infinite;
+  .void-bloom-animate {
+    animation: voidBloomPulse 16s ease-in-out infinite;
     will-change: transform, opacity;
   }
 
   .chrome-sparkle-float {
-    animation: chromeSparkleFloat 6.5s ease-in-out infinite;
+    animation: voidSparkleFloat 6.2s ease-in-out infinite;
     will-change: transform, opacity;
   }
 }
 
-@keyframes chromeLiquidSheen {
+@keyframes voidRevealIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes voidLiquidSheen {
   0% {
     transform: translateX(-100%);
   }
@@ -397,79 +528,84 @@
   }
 }
 
-@keyframes chromeRibbonDrift {
+@keyframes voidAuraDrift {
   0%,
   100% {
     transform: translate3d(0%, 0%, 0) scale(1);
-    opacity: 0.92;
+    opacity: 0.88;
   }
   50% {
-    transform: translate3d(-1.4%, 1.6%, 0) scale(1.03);
+    transform: translate3d(1.6%, -2.2%, 0) scale(1.04);
     opacity: 1;
   }
 }
 
-@keyframes chromeBloomPulse {
+@keyframes voidBloomPulse {
   0%,
   100% {
-    opacity: 0.65;
-    transform: scale(1);
+    opacity: 0.7;
+    transform: scale(1) translate3d(0, 0, 0);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(1.05);
+    opacity: 0.96;
+    transform: scale(1.07) translate3d(0, -10px, 0);
   }
 }
 
-@keyframes chromeSparkleFloat {
+@keyframes voidSparkleFloat {
   0%,
   100% {
     transform: translateY(0px) scale(1) rotate(0deg);
-    opacity: 0.88;
+    opacity: 0.9;
   }
   50% {
-    transform: translateY(-2.5px) scale(1.06) rotate(4deg);
+    transform: translateY(-2.5px) scale(1.08) rotate(5deg);
     opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chrome-ribbon-animate,
-  .chrome-bloom-animate,
+  .void-aura-beam,
+  .void-bloom-animate,
   .chrome-sparkle-float,
-  .chrome-progress-fill::after {
+  .chrome-progress-fill::after,
+  .chrome-glass-strong,
+  .void-reveal {
     animation: none !important;
     transform: none !important;
+    filter: none !important;
   }
 
-  .btn-chrome-primary::after {
+  .btn-chrome-primary::after,
+  .btn-chrome-secondary::after {
     transition: none !important;
     display: none;
   }
 }
 
-/* Midnight steel scrollbars */
+/* Ultra-slim glowing purple scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #06090F;
+  background: #08070B;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(159, 176, 199, 0.28);
-  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.72), rgba(217, 70, 239, 0.68));
+  border-radius: 9999px;
+  box-shadow: 0 0 8px rgba(217, 70, 239, 0.55);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(230, 236, 245, 0.52);
+  background: linear-gradient(180deg, #9D4EDD, #FF2A85);
 }
 
-/* Native date/time picker icon legibility on dark steel inputs */
+/* Native date/time picker icon legibility on dark void inputs */
 input[type='date']::-webkit-calendar-picker-indicator,
 input[type='time']::-webkit-calendar-picker-indicator {
-  filter: invert(0.88) saturate(0.25) brightness(1.08);
+  filter: invert(0.88) sepia(0.24) hue-rotate(250deg) brightness(1.1);
   cursor: pointer;
 }

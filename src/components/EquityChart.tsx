@@ -31,40 +31,40 @@ export function EquityChart({ equityCurve, initialCapital }: EquityChartProps) {
       width: Math.max(1, container.clientWidth),
       height: Math.max(1, container.clientHeight),
       layout: {
-        background: { type: ColorType.Solid, color: '#080D16' },
-        textColor: '#A9B7CC',
+        background: { type: ColorType.Solid, color: '#0B0812' },
+        textColor: '#A79FB8',
         fontFamily: "'JetBrains Mono', monospace",
         fontSize: 10,
       },
       grid: {
-        vertLines: { color: 'rgba(159, 176, 199, 0.10)' },
-        horzLines: { color: 'rgba(159, 176, 199, 0.10)' },
+        vertLines: { color: 'rgba(157, 78, 221, 0.10)' },
+        horzLines: { color: 'rgba(157, 78, 221, 0.10)' },
       },
       crosshair: {
         mode: 1,
-        vertLine: { color: 'rgba(230, 236, 245, 0.45)', style: 1 },
-        horzLine: { color: 'rgba(230, 236, 245, 0.45)', style: 1 },
+        vertLine: { color: 'rgba(217, 70, 239, 0.52)', style: 1 },
+        horzLine: { color: 'rgba(217, 70, 239, 0.52)', style: 1 },
       },
       timeScale: {
-        borderColor: 'rgba(159, 176, 199, 0.22)',
+        borderColor: 'rgba(255, 255, 255, 0.14)',
         timeVisible: true,
         secondsVisible: false,
       },
       rightPriceScale: {
-        borderColor: 'rgba(159, 176, 199, 0.22)',
+        borderColor: 'rgba(255, 255, 255, 0.14)',
       },
     });
 
     const equitySeries = chart.addSeries(AreaSeries, {
-      lineColor: '#E6ECF5',
-      topColor: 'rgba(159, 176, 199, 0.34)',
-      bottomColor: 'rgba(43, 70, 112, 0.03)',
+      lineColor: '#FFE5B4',
+      topColor: 'rgba(217, 70, 239, 0.36)',
+      bottomColor: 'rgba(124, 58, 237, 0.03)',
       lineWidth: 2,
       title: 'Equity',
     });
 
     const ddSeries = chart.addSeries(HistogramSeries, {
-      color: 'rgba(96, 132, 186, 0.52)',
+      color: 'rgba(255, 42, 133, 0.48)',
       priceScaleId: 'dd',
       title: 'Drawdown %',
       priceFormat: {
@@ -200,7 +200,7 @@ export function EquityChart({ equityCurve, initialCapital }: EquityChartProps) {
 
   return (
     <div
-      className="relative w-full h-full bg-[#080D16]/75 [&_canvas]:drop-shadow-[0_0_12px_rgba(230,236,245,0.16)]"
+      className="relative w-full h-full bg-[#0B0812]/80 [&_canvas]:drop-shadow-[0_0_16px_rgba(217,70,239,0.2)]"
       data-testid="equity-curve-chart"
     >
       <div ref={containerRef} className="w-full h-full" />
