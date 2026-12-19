@@ -83,7 +83,7 @@ export function TimeframeSelector({
           aria-label="Select Chart and Strategy Timeframe"
           data-testid="timeframe-selector-menu"
         >
-          <div className="border-b border-[rgba(184, 174, 208,0.2)] pb-1.5 space-y-0.5">
+          <div className="border-b border-[rgba(184,174,208,0.2)] pb-1.5 space-y-0.5">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold text-[#F8F4FF]">Chart &amp; Strategy Timeframe</span>
               <span className="text-[#D946EF] font-mono-tabular">File: {effectiveMinTf}</span>
@@ -128,8 +128,8 @@ export function TimeframeSelector({
                           isSelected
                             ? 'chrome-tab-active'
                             : allowed
-                              ? 'bg-[#0D0A14]/78 border border-[rgba(184, 174, 208,0.18)] text-[#E4DCF0] hover:text-[#F8F4FF] hover:border-[#F2E9FF]/55'
-                              : 'bg-[#0D0A14]/38 border border-[rgba(184, 174, 208,0.08)] text-[#968CAD]'
+                              ? 'bg-[#0D0A14]/78 border border-[rgba(184,174,208,0.18)] text-[#E4DCF0] hover:text-[#F8F4FF] hover:border-[#F2E9FF]/55'
+                              : 'bg-[#0D0A14]/38 border border-[rgba(184,174,208,0.08)] text-[#968CAD]'
                         }`}
                       >
                         {opt.shortLabel}

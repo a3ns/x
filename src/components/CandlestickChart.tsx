@@ -1299,7 +1299,7 @@ export function CandlestickChart({
       {/* Integrated Timeframe, Live Market Replay, Date + Time Jump & Focus Toolbar */}
       <div
         data-testid="chart-toolbar"
-        className="shrink-0 border-b border-[rgba(184, 174, 208,0.18)] bg-[#0D0A14]/65 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5"
+        className="shrink-0 border-b border-[rgba(184,174,208,0.18)] bg-[#0D0A14]/65 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5"
       >
         {/* Left: Timeframe Selector + Live Market Simulation & Bar Replay Controls */}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -1323,7 +1323,7 @@ export function CandlestickChart({
             </button>
           )}
 
-          <span className="text-[rgba(184, 174, 208,0.28)]" aria-hidden="true">
+          <span className="text-[rgba(184,174,208,0.28)]" aria-hidden="true">
             |
           </span>
 
@@ -1379,12 +1379,12 @@ export function CandlestickChart({
 
           {replayEnabled && (
             <>
-              <span className="text-[rgba(184, 174, 208,0.28)]" aria-hidden="true">
+              <span className="text-[rgba(184,174,208,0.28)]" aria-hidden="true">
                 |
               </span>
 
               {canLiveTicks && (
-                <div className="flex items-center rounded-md border border-[rgba(184, 174, 208,0.22)] bg-[#0D0A14]/80 overflow-hidden shrink-0">
+                <div className="flex items-center rounded-md border border-[rgba(184,174,208,0.22)] bg-[#0D0A14]/80 overflow-hidden shrink-0">
                   <button
                     type="button"
                     onClick={() => onChangeLiveStepMode('tick')}
@@ -1674,7 +1674,7 @@ export function CandlestickChart({
       <div className="relative flex-1 min-h-0 bg-[#0B0812]/85">
         {/* Top-left OHLCV & Indicator Legend Overlay */}
         <div className="pointer-events-none absolute top-2 left-2.5 right-[84px] z-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 bg-[#120E1E]/86 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[rgba(248, 244, 255,0.22)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 bg-[#120E1E]/86 backdrop-blur-md px-2.5 py-1 rounded-lg border border-[rgba(248,244,255,0.22)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
             <span className="font-semibold text-[#F8F4FF] tracking-tight">{datasetName}</span>
             <span className="text-[#968CAD]" aria-hidden="true">
               ·

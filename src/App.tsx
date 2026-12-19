@@ -229,6 +229,32 @@ export default function App() {
   const [ignoreDateRange, setIgnoreDateRange] = useState<boolean>(true);
   const [showBoxesOverride, setShowBoxesOverride] = useState<boolean | null>(null);
   const [panelOpen, setPanelOpen] = useState<boolean>(true);
+  const [panelWidth, setPanelWidth] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('doepu_panel_width'));
+      if (Number.isFinite(saved) && saved >= 240 && saved <= 760) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 390;
+  });
+  const [dockHeight, setDockHeight] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('doepu_dock_height'));
+      if (Number.isFinite(saved) && saved >= 110 && saved <= 620) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 235;
+  });
+  const [dockCollapsed, setDockCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('doepu_dock_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [activeResizer, setActiveResizer] = useState<'panel' | 'dock' | null>(null);
   const [panelTab, setPanelTab] = useState<StrategyPanelTab>('pine');
   const [csvError, setCsvError] = useState<string | null>(null);
   const [csvWarnings, setCsvWarnings] = useState<string[]>([]);
@@ -2603,7 +2629,11 @@ export default function App() {
 
         {/* Main Workspace */}
         <main
-          className={`flex-1 flex flex-col lg:flex-row gap-2 ${
+          className={`flex-1 flex flex-col lg:flex-row ${
+            activeResizer ? 'select-none' : ''
+          } ${
+            panelOpen && !isChartFullscreen ? 'gap-2 lg:gap-0' : 'gap-2'
+          } ${
             isChartFullscreen ? 'min-h-0 overflow-hidden' : 'lg:min-h-0 lg:overflow-hidden'
           }`}
         >
@@ -2742,20 +2772,186 @@ export default function App() {
             />
 
             {!isChartFullscreen && (
-              <AnalyticsDock
-                result={displayedBacktestResult}
-                precision={dataset.precision}
-                datasetName={dataset.name}
-                sourceTimeframe={sourceTimeframe}
-                activeTimeframe={activeTimeframe}
-                onSelectTrade={handleSelectTrade}
-              />
+              <div className="shrink-0 flex flex-col">
+                {/* Horizontal drag handle: drag down to shrink/collapse dock, up to expand */}
+                <div
+                  role="separator"
+                  aria-orientation="horizontal"
+                  aria-label="Resize bottom analytics dock"
+                  title="Drag up/down to resize · Double-click to collapse or restore"
+                  data-testid="dock-resize-handle"
+                  onDoubleClick={() => {
+                    setDockCollapsed((prev) => {
+                      const next = !prev;
+                      try {
+                        localStorage.setItem('doepu_dock_collapsed', String(next));
+                      } catch {
+                        // ignore
+                      }
+                      return next;
+                    });
+                  }}
+                  onPointerDown={(e) => {
+                    if (e.button !== 0) return;
+                    e.preventDefault();
+                    const startY = e.clientY;
+                    const startH = dockCollapsed ? 38 : dockHeight;
+                    setActiveResizer('dock');
+                    document.body.style.cursor = 'row-resize';
+                    document.body.style.userSelect = 'none';
+
+                    const onMove = (ev: PointerEvent) => {
+                      const deltaY = startY - ev.clientY;
+                      const maxH = Math.max(260, Math.floor(window.innerHeight * 0.68));
+                      const rawNext = startH + deltaY;
+                      if (rawNext < 78) {
+                        setDockCollapsed(true);
+                      } else {
+                        const clamped = Math.max(110, Math.min(maxH, Math.round(rawNext)));
+                        setDockCollapsed(false);
+                        setDockHeight(clamped);
+                      }
+                    };
+
+                    const onUp = () => {
+                      setActiveResizer(null);
+                      document.body.style.cursor = '';
+                      document.body.style.userSelect = '';
+                      window.removeEventListener('pointermove', onMove);
+                      window.removeEventListener('pointerup', onUp);
+                      setDockHeight((h) => {
+                        try {
+                          localStorage.setItem('doepu_dock_height', String(h));
+                        } catch {
+                          // ignore
+                        }
+                        return h;
+                      });
+                      setDockCollapsed((c) => {
+                        try {
+                          localStorage.setItem('doepu_dock_collapsed', String(c));
+                        } catch {
+                          // ignore
+                        }
+                        return c;
+                      });
+                    };
+
+                    window.addEventListener('pointermove', onMove);
+                    window.addEventListener('pointerup', onUp);
+                  }}
+                  className="hidden lg:flex h-2.5 -mt-1 items-center justify-center cursor-row-resize group touch-none"
+                >
+                  <div
+                    className={`h-[3px] w-16 rounded-full transition-all ${
+                      activeResizer === 'dock'
+                        ? 'bg-[#D946EF] w-28 shadow-[0_0_12px_rgba(217,70,239,0.8)]'
+                        : 'bg-white/15 group-hover:bg-[#D946EF]/80 group-hover:w-24 group-hover:shadow-[0_0_10px_rgba(217,70,239,0.55)]'
+                    }`}
+                  />
+                </div>
+
+                <AnalyticsDock
+                  result={displayedBacktestResult}
+                  precision={dataset.precision}
+                  datasetName={dataset.name}
+                  sourceTimeframe={sourceTimeframe}
+                  activeTimeframe={activeTimeframe}
+                  onSelectTrade={handleSelectTrade}
+                  heightPx={dockHeight}
+                  isCollapsed={dockCollapsed}
+                  onToggleCollapse={() => {
+                    setDockCollapsed((prev) => {
+                      const next = !prev;
+                      try {
+                        localStorage.setItem('doepu_dock_collapsed', String(next));
+                      } catch {
+                        // ignore
+                      }
+                      return next;
+                    });
+                  }}
+                />
+              </div>
             )}
           </div>
+
+          {/* Vertical drag handle: drag right to narrow/hide Strategy panel, left to widen */}
+          {!isChartFullscreen && panelOpen && (
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize right strategy panel"
+              title="Drag left/right to resize · Double-click to reset width"
+              data-testid="panel-resize-handle"
+              onDoubleClick={() => {
+                setPanelWidth(390);
+                try {
+                  localStorage.setItem('doepu_panel_width', '390');
+                } catch {
+                  // ignore
+                }
+              }}
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                const startX = e.clientX;
+                const startW = panelWidth;
+                setActiveResizer('panel');
+                document.body.style.cursor = 'col-resize';
+                document.body.style.userSelect = 'none';
+
+                const onMove = (ev: PointerEvent) => {
+                  const deltaX = startX - ev.clientX;
+                  const maxW = Math.min(760, Math.floor(window.innerWidth * 0.56));
+                  const rawNext = startW + deltaX;
+                  if (rawNext < 190) {
+                    setPanelOpen(false);
+                    setActiveResizer(null);
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                    window.removeEventListener('pointermove', onMove);
+                    window.removeEventListener('pointerup', onUp);
+                    return;
+                  }
+                  setPanelWidth(Math.max(240, Math.min(maxW, Math.round(rawNext))));
+                };
+
+                const onUp = () => {
+                  setActiveResizer(null);
+                  document.body.style.cursor = '';
+                  document.body.style.userSelect = '';
+                  window.removeEventListener('pointermove', onMove);
+                  window.removeEventListener('pointerup', onUp);
+                  setPanelWidth((w) => {
+                    try {
+                      localStorage.setItem('doepu_panel_width', String(w));
+                    } catch {
+                      // ignore
+                    }
+                    return w;
+                  });
+                };
+
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onUp);
+              }}
+              className="hidden lg:flex w-2.5 shrink-0 items-center justify-center cursor-col-resize group touch-none"
+            >
+              <div
+                className={`w-[3px] h-16 rounded-full transition-all ${
+                  activeResizer === 'panel'
+                    ? 'bg-[#D946EF] h-28 shadow-[0_0_12px_rgba(217,70,239,0.8)]'
+                    : 'bg-white/15 group-hover:bg-[#D946EF]/80 group-hover:h-24 group-hover:shadow-[0_0_10px_rgba(217,70,239,0.55)]'
+                }`}
+              />
+            </div>
+          )}
 
           {/* Right Strategy / Inputs / CSV Data Panel */}
           {!isChartFullscreen && panelOpen && (
             <StrategyPanel
+              widthPx={panelWidth}
               activeTab={panelTab}
               onTabChange={setPanelTab}
               pineCode={pineCode}

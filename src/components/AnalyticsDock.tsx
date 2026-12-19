@@ -7,6 +7,8 @@ import {
   ArrowDownRight,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   ChevronsLeft,
   ChevronsRight,
   Clock,
@@ -33,6 +35,9 @@ interface AnalyticsDockProps {
   sourceTimeframe?: string;
   activeTimeframe?: string;
   onSelectTrade: (trade: Trade) => void;
+  heightPx?: number;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 type DockTab = 'overview' | 'equity' | 'trades' | 'time';
@@ -55,11 +60,21 @@ export function AnalyticsDock({
   sourceTimeframe = '',
   activeTimeframe = '',
   onSelectTrade,
+  heightPx = 235,
+  isCollapsed = false,
+  onToggleCollapse,
 }: AnalyticsDockProps) {
   const [activeTab, setActiveTab] = useState<DockTab>('trades');
   const [page, setPage] = useState<number>(0);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const { metrics, trades, equityCurve, timeAnalysis } = result;
+
+  const selectTab = (tab: DockTab) => {
+    setActiveTab(tab);
+    if (isCollapsed && onToggleCollapse) {
+      onToggleCollapse();
+    }
+  };
 
   const baseExportName = `${datasetName}_${activeTimeframe || sourceTimeframe || 'bt'}`;
 
@@ -125,16 +140,19 @@ export function AnalyticsDock({
         />
       )}
       <section
+        style={!isExpanded && !isCollapsed ? { height: `${heightPx}px` } : undefined}
         className={
           isExpanded
             ? 'fixed inset-2 sm:inset-4 z-40 chrome-glass-strong rounded-xl flex flex-col overflow-hidden'
-            : 'h-[235px] shrink-0 chrome-glass rounded-xl flex flex-col overflow-hidden'
+            : isCollapsed
+              ? 'h-[38px] shrink-0 chrome-glass rounded-xl flex flex-col overflow-hidden'
+              : 'shrink-0 chrome-glass rounded-xl flex flex-col overflow-hidden'
         }
         aria-label="Strategy Backtest Analytics"
         data-testid="analytics-dock"
       >
         {/* Tab Header */}
-        <div className="h-9 shrink-0 px-2 sm:px-3 border-b border-[rgba(184, 174, 208,0.2)] bg-[#0D0A14]/60 flex items-center justify-between gap-4">
+        <div className="h-[38px] shrink-0 px-2 sm:px-3 border-b border-[rgba(184,174,208,0.2)] bg-[#0D0A14]/60 flex items-center justify-between gap-4">
           <div
             className="flex items-center gap-1 overflow-x-auto"
             role="tablist"
@@ -144,11 +162,11 @@ export function AnalyticsDock({
               type="button"
               role="tab"
               aria-selected={activeTab === 'trades'}
-              onClick={() => setActiveTab('trades')}
+              onClick={() => selectTab('trades')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'trades'
                   ? 'chrome-tab-active'
-                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124, 58, 237,0.34)]'
+                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
               }`}
             >
               <ListOrdered className="w-3.5 h-3.5" />
@@ -159,11 +177,11 @@ export function AnalyticsDock({
               type="button"
               role="tab"
               aria-selected={activeTab === 'time'}
-              onClick={() => setActiveTab('time')}
+              onClick={() => selectTab('time')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'time'
                   ? 'chrome-tab-active'
-                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124, 58, 237,0.34)]'
+                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
               }`}
               data-testid="tab-time-analysis"
             >
@@ -175,11 +193,11 @@ export function AnalyticsDock({
               type="button"
               role="tab"
               aria-selected={activeTab === 'equity'}
-              onClick={() => setActiveTab('equity')}
+              onClick={() => selectTab('equity')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'equity'
                   ? 'chrome-tab-active'
-                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124, 58, 237,0.34)]'
+                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
               }`}
             >
               <LineChart className="w-3.5 h-3.5" />
@@ -190,11 +208,11 @@ export function AnalyticsDock({
               type="button"
               role="tab"
               aria-selected={activeTab === 'overview'}
-              onClick={() => setActiveTab('overview')}
+              onClick={() => selectTab('overview')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'overview'
                   ? 'chrome-tab-active'
-                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124, 58, 237,0.34)]'
+                  : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
               }`}
             >
               <BarChart2 className="w-3.5 h-3.5" />
@@ -205,13 +223,13 @@ export function AnalyticsDock({
 
           <div className="flex items-center gap-2 text-[11px] text-[#A79FB8] font-mono-tabular whitespace-nowrap shrink-0">
             <span className="hidden xl:inline">{result.strategyTitle}</span>
-            <span className="hidden xl:inline text-[rgba(184, 174, 208,0.3)]" aria-hidden="true">·</span>
+            <span className="hidden xl:inline text-[rgba(184,174,208,0.3)]" aria-hidden="true">·</span>
             <span className="hidden sm:inline">Initial {metrics.initialCapital.toFixed(0)}</span>
-            <span className="hidden sm:inline text-[rgba(184, 174, 208,0.3)]" aria-hidden="true">·</span>
+            <span className="hidden sm:inline text-[rgba(184,174,208,0.3)]" aria-hidden="true">·</span>
             <span className={`hidden sm:inline font-semibold ${metrics.netProfit >= 0 ? 'text-[#D946EF]' : 'text-[#FF2A85]'}`}>
               Final {metrics.finalEquity.toFixed(2)}
             </span>
-            <div className="flex items-center gap-1 pl-1.5 border-l border-[rgba(184, 174, 208,0.2)]">
+            <div className="flex items-center gap-1 pl-1.5 border-l border-[rgba(184,174,208,0.2)]">
               <button
                 type="button"
                 onClick={handleExportSummaryCsv}
@@ -253,9 +271,28 @@ export function AnalyticsDock({
                 <span>JSON</span>
               </button>
             </div>
+            {onToggleCollapse && !isExpanded && (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                aria-label={isCollapsed ? 'Show analytics dock' : 'Hide analytics dock'}
+                title={isCollapsed ? 'Show analytics dock' : 'Collapse dock to give chart more height'}
+                data-testid="toggle-dock-collapse-btn"
+                className="btn-chrome-secondary p-1 rounded cursor-pointer"
+              >
+                {isCollapsed ? (
+                  <ChevronUp className="w-3.5 h-3.5 text-[#D946EF]" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5" />
+                )}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setIsExpanded((v) => !v)}
+              onClick={() => {
+                if (isCollapsed && onToggleCollapse) onToggleCollapse();
+                setIsExpanded((v) => !v);
+              }}
               aria-label={isExpanded ? 'Collapse analytics dock' : 'Expand analytics dock'}
               title={isExpanded ? 'Restore dock height (Esc)' : 'Expand analytics dock'}
               className="btn-chrome-secondary p-1 rounded cursor-pointer"
@@ -266,7 +303,7 @@ export function AnalyticsDock({
         </div>
 
         {/* Tab Content */}
-        <div className="flex-1 min-h-0 overflow-hidden">
+        <div className={isCollapsed && !isExpanded ? 'hidden' : 'flex-1 min-h-0 overflow-hidden'}>
           {activeTab === 'time' && (
             <TimeAnalysisView
               analysis={timeAnalysis}
@@ -285,7 +322,7 @@ export function AnalyticsDock({
               <>
                 <div className="flex-1 min-h-0 overflow-auto">
                   <table className="w-full text-left border-collapse text-[11px] font-mono-tabular">
-                    <thead className="sticky top-0 bg-[#120E1E]/96 backdrop-blur-md border-b border-[rgba(184, 174, 208,0.2)] text-[10px] text-[#A79FB8] z-10">
+                    <thead className="sticky top-0 bg-[#120E1E]/96 backdrop-blur-md border-b border-[rgba(184,174,208,0.2)] text-[10px] text-[#A79FB8] z-10">
                       <tr>
                         <th className="py-2 px-3 font-medium">#</th>
                         <th className="py-2 px-2 font-medium">Side</th>
@@ -301,7 +338,7 @@ export function AnalyticsDock({
                         <th className="py-2 px-3 font-medium text-right">Reason</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[rgba(184, 174, 208,0.11)]">
+                    <tbody className="divide-y divide-[rgba(184,174,208,0.11)]">
                       {visibleTrades.map((t) => {
                         const isWin = t.pnl >= 0;
                         const isLong = t.side === 'long';
@@ -309,7 +346,7 @@ export function AnalyticsDock({
                           <tr
                             key={t.id}
                             onClick={() => onSelectTrade(t)}
-                            className="h-9 hover:bg-[rgba(184, 174, 208,0.10)] transition-colors cursor-pointer"
+                            className="h-9 hover:bg-[rgba(184,174,208,0.10)] transition-colors cursor-pointer"
                             title="Click to zoom chart to this trade"
                           >
                             <td className="px-3 text-[#968CAD]">{t.id}</td>
@@ -379,7 +416,7 @@ export function AnalyticsDock({
 
                 {trades.length > TRADE_PAGE_SIZE && (
                   <div
-                    className="h-8 shrink-0 px-3 border-t border-[rgba(184, 174, 208,0.16)] bg-[#0D0A14]/78 flex items-center justify-between gap-3 text-[11px] font-mono-tabular"
+                    className="h-8 shrink-0 px-3 border-t border-[rgba(184,174,208,0.16)] bg-[#0D0A14]/78 flex items-center justify-between gap-3 text-[11px] font-mono-tabular"
                     data-testid="trade-ledger-pagination"
                   >
                     <span className="text-[#A79FB8] whitespace-nowrap">

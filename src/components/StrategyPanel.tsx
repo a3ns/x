@@ -100,6 +100,7 @@ interface StrategyPanelProps {
   isStreamingLargeCsv?: boolean;
   streamingBacktestProgress?: StreamingBacktestProgress | null;
   onCancelLargeStream?: () => void;
+  widthPx?: number;
 }
 
 function formatUtcDate(unixSec: number): string {
@@ -163,6 +164,7 @@ export function StrategyPanel({
   isStreamingLargeCsv = false,
   streamingBacktestProgress = null,
   onCancelLargeStream,
+  widthPx = 390,
 }: StrategyPanelProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pcFolderInputRef = useRef<HTMLInputElement | null>(null);
@@ -196,7 +198,8 @@ export function StrategyPanel({
 
   return (
     <aside
-      className="w-full h-[500px] lg:h-auto lg:w-[390px] xl:w-[420px] shrink-0 chrome-glass rounded-xl flex flex-col overflow-hidden"
+      style={{ '--strategy-panel-w': `${widthPx}px` } as React.CSSProperties}
+      className="w-full h-[500px] lg:h-auto lg:w-[var(--strategy-panel-w)] shrink-0 chrome-glass rounded-xl flex flex-col overflow-hidden"
       aria-label="Strategy and Data Workspace"
       data-testid="strategy-panel"
     >
