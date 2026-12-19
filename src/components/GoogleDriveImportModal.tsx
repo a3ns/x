@@ -466,6 +466,7 @@ export function GoogleDriveImportModal({
       : !needsAuth && !isCheckingAuth && Boolean(selectedFile));
 
   const canSubmitDirectStream =
+    projectDataAvailable &&
     Boolean(onStreamDirectFromDrive) &&
     !busy &&
     (importMode === 'link'
@@ -551,10 +552,12 @@ export function GoogleDriveImportModal({
             <div className="rounded-lg border border-[#FBBF24]/45 bg-[#FBBF24]/10 p-3 text-xs text-[#FBBF24] flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
-                Direct writing to <code className="text-[#F4F7FB]">data/</code> requires the local project
-                server (<code className="text-[#F4F7FB]">npm run dev</code> or{' '}
-                <code className="text-[#F4F7FB]">npm start</code>). Start the server to save Drive files
-                into your project folder.
+                Google Drive server import requires the local backend (
+                <code className="text-[#F4F7FB]">npm run dev</code> or{' '}
+                <code className="text-[#F4F7FB]">npm start</code>). On static hosting like GitHub
+                Pages, use <strong className="text-[#F4F7FB]">Upload CSV</strong> or{' '}
+                <strong className="text-[#F4F7FB]">Open PC Folder</strong> to load files directly in
+                your browser.
               </div>
             </div>
           )}

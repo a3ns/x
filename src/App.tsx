@@ -2501,17 +2501,19 @@ export default function App() {
                 <span className="sm:hidden">{isParsingCsv ? `${parseProgress ?? '...'}%` : 'CSV'}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setDriveModalOpen(true)}
-                disabled={isParsingCsv}
-                data-testid="topbar-drive-import-btn"
-                title="Browse CSV files in Google Drive and save directly into project data/ folder"
-                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-50 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <CloudDownload className="w-3.5 h-3.5 text-[#7DD3FC]" />
-                <span className="hidden sm:inline">Drive → data/</span>
-              </button>
+              {projectDataAvailable && (
+                <button
+                  type="button"
+                  onClick={() => setDriveModalOpen(true)}
+                  disabled={isParsingCsv}
+                  data-testid="topbar-drive-import-btn"
+                  title="Browse CSV files in Google Drive and save directly into project data/ folder"
+                  className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-50 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <CloudDownload className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                  <span className="hidden sm:inline">Drive → data/</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -2779,7 +2781,7 @@ export default function App() {
               onUpdateSavedDatasetTimeframe={(id, tf) =>
                 void handleUpdateSavedDatasetTimeframe(id, tf)
               }
-              projectDataAvailable={projectDataAvailable || localPcFolders.length > 0}
+              projectDataAvailable={projectDataAvailable}
               projectDataFiles={[
                 ...localPcFolders,
                 ...projectDataFiles.filter(
@@ -2787,10 +2789,14 @@ export default function App() {
                 ),
               ]}
               loadingProjectFile={loadingProjectFile}
-              onRefreshProjectData={() => void refreshProjectDataFiles()}
+              onRefreshProjectData={
+                projectDataAvailable ? () => void refreshProjectDataFiles() : undefined
+              }
               onLoadProjectFile={(pf) => void handleLoadProjectFile(pf)}
               onPickPcFolder={handlePickPcFolder}
-              onOpenDriveImport={() => setDriveModalOpen(true)}
+              onOpenDriveImport={
+                projectDataAvailable ? () => setDriveModalOpen(true) : undefined
+              }
               csvError={csvError}
               csvWarnings={csvWarnings}
               onUploadCsvFile={(file) => void handleUploadCsvFile(file)}

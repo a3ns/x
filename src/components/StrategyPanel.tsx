@@ -869,7 +869,7 @@ export function StrategyPanel({
             </div>
 
             {/* Project data/ Folder (Shared CSVs stored inside project files + picked PC folders) */}
-            {projectDataAvailable && (
+            {(projectDataAvailable || onPickPcFolder || projectDataFiles.length > 0) && (
               <div
                 className="border border-[#7DD3FC]/38 rounded-lg p-3 bg-[#0D1422]/72 space-y-2.5"
                 data-testid="project-data-folder-card"
@@ -890,7 +890,10 @@ export function StrategyPanel({
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5">
                     <FolderGit2 className="w-3.5 h-3.5 text-[#7DD3FC]" />
-                    <span>Project data/ Folder ({projectDataFiles.length})</span>
+                    <span>
+                      {projectDataAvailable ? 'Project data/ Folder' : 'Local CSV Folders'} (
+                      {projectDataFiles.length})
+                    </span>
                   </span>
                   <div className="flex items-center gap-2.5 shrink-0">
                     {onPickPcFolder && (
@@ -905,7 +908,7 @@ export function StrategyPanel({
                         <span>Open PC Folder</span>
                       </button>
                     )}
-                    {onOpenDriveImport && (
+                    {projectDataAvailable && onOpenDriveImport && (
                       <button
                         type="button"
                         onClick={onOpenDriveImport}
@@ -917,7 +920,7 @@ export function StrategyPanel({
                         <span>Drive</span>
                       </button>
                     )}
-                    {onRefreshProjectData && (
+                    {projectDataAvailable && onRefreshProjectData && (
                       <button
                         type="button"
                         onClick={onRefreshProjectData}
@@ -933,10 +936,20 @@ export function StrategyPanel({
                 {projectDataFiles.length === 0 ? (
                   <div className="space-y-2 py-1">
                     <div className="text-[11px] text-[#8696AD] leading-relaxed">
-                      Put CSV folders inside <code className="text-[#7DD3FC]">data/</code> when
-                      running locally, or click{' '}
-                      <strong className="text-[#DCE4F0]">Open PC Folder</strong> to pick the{' '}
-                      <code className="text-[#7DD3FC]">data/</code> folder on your computer right now.
+                      {projectDataAvailable ? (
+                        <>
+                          Put CSV folders inside <code className="text-[#7DD3FC]">data/</code> when
+                          running locally, or click{' '}
+                          <strong className="text-[#DCE4F0]">Open PC Folder</strong> to pick the{' '}
+                          <code className="text-[#7DD3FC]">data/</code> folder on your computer right now.
+                        </>
+                      ) : (
+                        <>
+                          Click <strong className="text-[#DCE4F0]">Open PC Folder</strong> to stream
+                          multi-GB CSV folders straight from your computer right in your browser — no
+                          upload or server needed.
+                        </>
+                      )}
                     </div>
                     {onPickPcFolder && (
                       <button

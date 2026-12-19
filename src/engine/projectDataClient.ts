@@ -138,10 +138,17 @@ export function createProjectDataByteSource(
   };
 }
 
+const IS_STATIC_HOST =
+  typeof import.meta !== 'undefined' &&
+  Boolean((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_STATIC_HOST === 'true');
+
 export async function listProjectDataFiles(): Promise<{
   available: boolean;
   files: ProjectDataFileMeta[];
 }> {
+  if (IS_STATIC_HOST) {
+    return { available: false, files: [] };
+  }
   try {
     const res = await fetch('/api/project-data/list', { cache: 'no-store' });
     if (!res.ok) return { available: false, files: [] };
@@ -161,6 +168,7 @@ export async function saveProjectEntryTimeframe(
   name: string,
   timeframe: TimeframeId
 ): Promise<void> {
+  if (IS_STATIC_HOST) return;
   try {
     await fetch('/api/project-data/set-timeframe', {
       method: 'POST',
