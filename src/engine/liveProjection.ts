@@ -22,6 +22,12 @@ interface BacktestPrefixIndex {
   prefixClosedCount: Int32Array;
   prefixWinsCount: Int32Array;
   prefixLossesCount: Int32Array;
+  prefixLongTrades: Int32Array;
+  prefixShortTrades: Int32Array;
+  prefixLongWins: Int32Array;
+  prefixLongLosses: Int32Array;
+  prefixShortWins: Int32Array;
+  prefixShortLosses: Int32Array;
   prefixGrossProfit: Float64Array;
   prefixGrossLossAbs: Float64Array;
   prefixClosedNetSum: Float64Array;
@@ -64,6 +70,12 @@ function getOrBuildPrefixIndex(fullResult: BacktestResult): BacktestPrefixIndex 
   const prefixClosedCount = new Int32Array(tLen + 1);
   const prefixWinsCount = new Int32Array(tLen + 1);
   const prefixLossesCount = new Int32Array(tLen + 1);
+  const prefixLongTrades = new Int32Array(tLen + 1);
+  const prefixShortTrades = new Int32Array(tLen + 1);
+  const prefixLongWins = new Int32Array(tLen + 1);
+  const prefixLongLosses = new Int32Array(tLen + 1);
+  const prefixShortWins = new Int32Array(tLen + 1);
+  const prefixShortLosses = new Int32Array(tLen + 1);
   const prefixGrossProfit = new Float64Array(tLen + 1);
   const prefixGrossLossAbs = new Float64Array(tLen + 1);
   const prefixClosedNetSum = new Float64Array(tLen + 1);
@@ -82,6 +94,12 @@ function getOrBuildPrefixIndex(fullResult: BacktestResult): BacktestPrefixIndex 
   let closed = 0;
   let wins = 0;
   let losses = 0;
+  let longTotal = 0;
+  let shortTotal = 0;
+  let longWins = 0;
+  let longLosses = 0;
+  let shortWins = 0;
+  let shortLosses = 0;
   let gp = 0;
   let gl = 0;
   let netSum = 0;
@@ -98,6 +116,9 @@ function getOrBuildPrefixIndex(fullResult: BacktestResult): BacktestPrefixIndex 
 
   for (let i = 0; i < tLen; i++) {
     const t = trades[i];
+    const isLong = t.side === 'long';
+    if (isLong) longTotal++;
+    else shortTotal++;
     tradeSignalTimes[i] = t.signalTime ?? t.entryTime;
     if (t.exitReason !== 'Open') {
       closed++;
@@ -112,6 +133,8 @@ function getOrBuildPrefixIndex(fullResult: BacktestResult): BacktestPrefixIndex 
       }
       if (t.pnl > 0) {
         wins++;
+        if (isLong) longWins++;
+        else shortWins++;
         gp += t.pnl;
         if (t.pnl > lWin) lWin = t.pnl;
         curWinStreak++;
@@ -119,6 +142,8 @@ function getOrBuildPrefixIndex(fullResult: BacktestResult): BacktestPrefixIndex 
         if (curWinStreak > maxWinStreak) maxWinStreak = curWinStreak;
       } else {
         losses++;
+        if (isLong) longLosses++;
+        else shortLosses++;
         gl += Math.abs(t.pnl);
         if (t.pnl < lLoss) lLoss = t.pnl;
         curLossStreak++;
@@ -132,6 +157,12 @@ function getOrBuildPrefixIndex(fullResult: BacktestResult): BacktestPrefixIndex 
     prefixClosedCount[p] = closed;
     prefixWinsCount[p] = wins;
     prefixLossesCount[p] = losses;
+    prefixLongTrades[p] = longTotal;
+    prefixShortTrades[p] = shortTotal;
+    prefixLongWins[p] = longWins;
+    prefixLongLosses[p] = longLosses;
+    prefixShortWins[p] = shortWins;
+    prefixShortLosses[p] = shortLosses;
     prefixGrossProfit[p] = gp;
     prefixGrossLossAbs[p] = gl;
     prefixClosedNetSum[p] = netSum;
@@ -193,6 +224,12 @@ function getOrBuildPrefixIndex(fullResult: BacktestResult): BacktestPrefixIndex 
     prefixClosedCount,
     prefixWinsCount,
     prefixLossesCount,
+    prefixLongTrades,
+    prefixShortTrades,
+    prefixLongWins,
+    prefixLongLosses,
+    prefixShortWins,
+    prefixShortLosses,
     prefixGrossProfit,
     prefixGrossLossAbs,
     prefixClosedNetSum,
@@ -382,6 +419,16 @@ export function projectCausalBacktestAtCutoff(
   const closedCount = index.prefixClosedCount[closedPrefixIdx];
   const winsCount = index.prefixWinsCount[closedPrefixIdx];
   const lossesCount = index.prefixLossesCount[closedPrefixIdx];
+  const longTradesCount = index.prefixLongTrades[visTradeCount];
+  const shortTradesCount = index.prefixShortTrades[visTradeCount];
+  const longWinsCount = index.prefixLongWins[closedPrefixIdx];
+  const longLossesCount = index.prefixLongLosses[closedPrefixIdx];
+  const shortWinsCount = index.prefixShortWins[closedPrefixIdx];
+  const shortLossesCount = index.prefixShortLosses[closedPrefixIdx];
+  const longClosedCount = longWinsCount + longLossesCount;
+  const shortClosedCount = shortWinsCount + shortLossesCount;
+  const longWinRate = longClosedCount > 0 ? (longWinsCount / longClosedCount) * 100 : 0;
+  const shortWinRate = shortClosedCount > 0 ? (shortWinsCount / shortClosedCount) * 100 : 0;
   const grossProfit = index.prefixGrossProfit[closedPrefixIdx];
   const grossLossAbs = index.prefixGrossLossAbs[closedPrefixIdx];
   const closedNetSum = index.prefixClosedNetSum[closedPrefixIdx];
@@ -429,6 +476,14 @@ export function projectCausalBacktestAtCutoff(
     winningTrades: winsCount,
     losingTrades: lossesCount,
     winRate,
+    longTrades: longTradesCount,
+    shortTrades: shortTradesCount,
+    longWinningTrades: longWinsCount,
+    longLosingTrades: longLossesCount,
+    shortWinningTrades: shortWinsCount,
+    shortLosingTrades: shortLossesCount,
+    longWinRate,
+    shortWinRate,
     maxDrawdownAmount: maxDdAmt,
     maxDrawdownPercent: maxDdPct,
     sharpeRatio,

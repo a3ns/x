@@ -8,6 +8,7 @@ import {
   type TimeframeId,
 } from '../engine/timeframe';
 import { formatBytesCompact } from '../engine/candleLibrary';
+import { ChromeSparkle } from './ChromeSparkle';
 
 export type SaveDestination = 'project' | 'browser';
 
@@ -76,27 +77,28 @@ export function SaveDatasetModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[1px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#04060B]/80 backdrop-blur-[6px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="save-csv-modal-title"
       data-testid="save-dataset-modal"
     >
-      <div className="w-full max-w-lg bg-[#131722] border border-[#2b2b43] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="w-full max-w-lg chrome-glass-strong rounded-xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-4 py-3 border-b border-[#2b2b43] flex items-center justify-between gap-3">
+        <div className="px-4 py-3 border-b border-[#9FB0C7]/20 bg-[#0D1422]/72 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Save className="w-4 h-4 text-[#2962FF]" />
-            <h2 id="save-csv-modal-title" className="text-sm font-semibold text-white">
+            <Save className="w-4 h-4 text-[#E6ECF5]" />
+            <h2 id="save-csv-modal-title" className="text-sm font-semibold text-[#F4F7FB]">
               Save Candle CSV to Library
             </h2>
+            <ChromeSparkle size={11} subtle delay="-0.6s" />
           </div>
           <button
             type="button"
             disabled={isSaving}
             onClick={onCancel}
             aria-label="Close save dialog"
-            className="p-1 rounded text-[#758696] hover:text-white cursor-pointer"
+            className="p-1 rounded text-[#A9B7CC] hover:text-[#F4F7FB] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -104,9 +106,9 @@ export function SaveDatasetModal({
 
         {/* Body */}
         <div className="p-4 space-y-4 overflow-auto">
-          <div className="text-xs text-[#d1d4dc] leading-relaxed">
-            Save this candle dataset as a real <strong className="text-white">.csv</strong> file
-            inside the project&apos;s <code className="text-[#26a69a]">data/</code> folder so
+          <div className="text-xs text-[#A9B7CC] leading-relaxed">
+            Save this candle dataset as a real <strong className="text-[#F4F7FB]">.csv</strong> file
+            inside the project&apos;s <code className="text-[#7DD3FC]">data/</code> folder so
             anyone with the project can load it immediately, or save a fast copy to browser
             storage.
           </div>
@@ -117,17 +119,17 @@ export function SaveDatasetModal({
               disabled={isSaving || !projectDataAvailable}
               onClick={() => setDestination('project')}
               data-testid="save-dest-project"
-              className={`text-left p-2.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
+              className={`text-left p-2.5 rounded-lg border transition-all cursor-pointer disabled:opacity-50 ${
                 destination === 'project'
-                  ? 'bg-[#26a69a]/12 border-[#26a69a] text-white'
-                  : 'bg-[#0E1015] border-[#2b2b43] text-[#d1d4dc] hover:border-[#758696]'
+                  ? 'bg-[#7DD3FC]/12 border-[#7DD3FC]/65 text-[#F4F7FB] shadow-[0_0_16px_rgba(125,211,252,0.18)]'
+                  : 'chrome-surface-inset text-[#A9B7CC] hover:border-[#9FB0C7]/45 hover:text-[#F4F7FB]'
               }`}
             >
               <div className="flex items-center gap-1.5 text-xs font-semibold">
-                <FolderGit2 className="w-3.5 h-3.5 text-[#26a69a]" />
+                <FolderGit2 className="w-3.5 h-3.5 text-[#7DD3FC]" />
                 <span>Project data/ Folder (.csv)</span>
               </div>
-              <p className="text-[10px] text-[#758696] mt-1 leading-relaxed">
+              <p className="text-[10px] text-[#8696AD] mt-1 leading-relaxed">
                 {projectDataAvailable
                   ? 'Saves inside project data/ folder so anyone sharing the project can use it.'
                   : 'Requires running locally or via the app server.'}
@@ -139,24 +141,24 @@ export function SaveDatasetModal({
               disabled={isSaving}
               onClick={() => setDestination('browser')}
               data-testid="save-dest-browser"
-              className={`text-left p-2.5 rounded-lg border transition-colors cursor-pointer ${
+              className={`text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
                 destination === 'browser'
-                  ? 'bg-[#2962FF]/12 border-[#2962FF] text-white'
-                  : 'bg-[#0E1015] border-[#2b2b43] text-[#d1d4dc] hover:border-[#758696]'
+                  ? 'bg-[#2B4670]/38 border-[#E6ECF5]/62 text-[#F4F7FB] shadow-[0_0_16px_rgba(159,176,199,0.22)]'
+                  : 'chrome-surface-inset text-[#A9B7CC] hover:border-[#9FB0C7]/45 hover:text-[#F4F7FB]'
               }`}
             >
               <div className="flex items-center gap-1.5 text-xs font-semibold">
-                <HardDrive className="w-3.5 h-3.5 text-[#2962FF]" />
+                <HardDrive className="w-3.5 h-3.5 text-[#E6ECF5]" />
                 <span>Browser Library</span>
               </div>
-              <p className="text-[10px] text-[#758696] mt-1 leading-relaxed">
+              <p className="text-[10px] text-[#8696AD] mt-1 leading-relaxed">
                 Fast local binary cache inside this browser only (OPFS / IndexedDB).
               </p>
             </button>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="save-dataset-name" className="text-xs font-medium text-[#d1d4dc] block">
+            <label htmlFor="save-dataset-name" className="text-xs font-medium text-[#DCE4F0] block">
               {destination === 'project' ? 'CSV File Name (in data/)' : 'Dataset Name'}
             </label>
             <input
@@ -165,49 +167,49 @@ export function SaveDatasetModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. XAUUSD_1s_2025.csv"
-              className="w-full px-3 py-2 rounded-lg bg-[#0E1015] border border-[#2b2b43] text-xs font-mono-tabular text-white focus:outline-none focus:border-[#2962FF]"
+              className="w-full px-3 py-2 rounded-lg chrome-input text-xs font-mono-tabular"
             />
           </div>
 
           {/* Summary Row */}
-          <div className="grid grid-cols-3 gap-2 text-[11px] font-mono-tabular bg-[#0E1015] border border-[#2b2b43] rounded-lg p-2.5">
+          <div className="grid grid-cols-3 gap-2 text-[11px] font-mono-tabular chrome-surface-inset rounded-lg p-2.5">
             <div>
-              <div className="text-[#758696]">Candles</div>
-              <div className="text-white font-semibold">
+              <div className="text-[#8696AD]">Candles</div>
+              <div className="text-[#F4F7FB] font-semibold">
                 {dataset.candles.length.toLocaleString()}
               </div>
             </div>
             <div>
-              <div className="text-[#758696]">Range (UTC)</div>
-              <div className="text-[#d1d4dc] truncate" title={`${formatUtcShort(dataset.startTime)} - ${formatUtcShort(dataset.endTime)}`}>
+              <div className="text-[#8696AD]">Range (UTC)</div>
+              <div className="text-[#DCE4F0] truncate" title={`${formatUtcShort(dataset.startTime)} - ${formatUtcShort(dataset.endTime)}`}>
                 {formatUtcShort(dataset.startTime).slice(0, 10)} →{' '}
                 {formatUtcShort(dataset.endTime).slice(0, 10)}
               </div>
             </div>
             <div>
-              <div className="text-[#758696]">Storage Size</div>
-              <div className="text-[#d1d4dc]">{formatBytesCompact(estBytes)}</div>
+              <div className="text-[#8696AD]">Storage Size</div>
+              <div className="text-[#DCE4F0]">{formatBytesCompact(estBytes)}</div>
             </div>
           </div>
 
           {/* Mandatory Source Timeframe Confirmation */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#2962FF]" />
+              <span className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#E6ECF5]" />
                 <span>What is the timeframe of this CSV file?</span>
               </span>
-              <span className="text-[11px] font-mono-tabular text-[#2962FF] font-semibold">
+              <span className="text-[11px] font-mono-tabular text-[#7DD3FC] font-semibold">
                 Selected: {selectedTf}
               </span>
             </div>
 
-            <div className="space-y-2.5 bg-[#0E1015] border border-[#2b2b43] rounded-lg p-3">
+            <div className="space-y-2.5 chrome-surface-inset rounded-lg p-3">
               {GROUPS.map((grp) => {
                 const items = TIMEFRAME_OPTIONS.filter((t) => t.group === grp);
                 return (
                   <div key={grp} className="space-y-1">
-                    <div className="text-[10px] font-medium text-[#758696]">{grp}</div>
+                    <div className="text-[10px] font-medium text-[#8696AD]">{grp}</div>
                     <div className="grid grid-cols-4 sm:grid-cols-6 gap-1">
                       {items.map((opt) => {
                         const active = selectedTf === opt.id;
@@ -217,10 +219,10 @@ export function SaveDatasetModal({
                             type="button"
                             onClick={() => setSelectedTf(opt.id)}
                             data-testid={`save-tf-${opt.id}`}
-                            className={`px-2 py-1 rounded text-[11px] font-mono-tabular transition-colors cursor-pointer ${
+                            className={`px-2 py-1 rounded text-[11px] font-mono-tabular transition-all cursor-pointer ${
                               active
-                                ? 'bg-[#2962FF] text-white font-semibold'
-                                : 'bg-[#131722] border border-[#2b2b43] text-[#d1d4dc] hover:text-white hover:border-[#2962FF]'
+                                ? 'chrome-tab-active'
+                                : 'bg-[#090E18]/75 border border-[#9FB0C7]/18 text-[#A9B7CC] hover:text-[#F4F7FB] hover:border-[#E6ECF5]/55'
                             }`}
                           >
                             {opt.shortLabel}
@@ -236,12 +238,12 @@ export function SaveDatasetModal({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-[#2b2b43] bg-[#0E1015]/60 flex items-center justify-end gap-2">
+        <div className="px-4 py-3 border-t border-[#9FB0C7]/18 bg-[#0D1422]/72 flex items-center justify-end gap-2">
           <button
             type="button"
             disabled={isSaving}
             onClick={onCancel}
-            className="px-3.5 py-1.5 rounded-lg bg-[#131722] border border-[#2b2b43] text-xs font-medium text-[#d1d4dc] hover:text-white cursor-pointer"
+            className="btn-chrome-secondary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
           >
             Cancel
           </button>
@@ -250,7 +252,7 @@ export function SaveDatasetModal({
             disabled={isSaving || !name.trim()}
             onClick={() => onConfirmSave(name.trim(), selectedTf, destination)}
             data-testid="confirm-save-dataset-btn"
-            className="px-4 py-1.5 rounded-lg bg-[#2962FF] hover:bg-[#1e53e5] disabled:opacity-60 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer"
+            className="btn-chrome-primary px-4 py-1.5 rounded-lg disabled:opacity-60 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             <span>

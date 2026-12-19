@@ -85,9 +85,23 @@ export function buildTradesCsvBlob(result: BacktestResult, precision = 5): Blob 
  */
 export function buildSessionStatsCsvBlob(result: BacktestResult): Blob {
   const { totalTradingDays, buckets } = result.timeAnalysis;
+  const {
+    winningTrades,
+    losingTrades,
+    longTrades,
+    shortTrades,
+    longWinningTrades,
+    longLosingTrades,
+    shortWinningTrades,
+    shortLosingTrades,
+    longWinRate,
+    shortWinRate,
+    maxConsecutiveWins,
+    maxConsecutiveLosses,
+  } = result.metrics;
 
   const parts: BlobPart[] = [
-    'Resolution,Bucket Index,Label (UTC),Days With Candles,Days With Trades,0-Trade Days,1-Trade Days,2-Trade Days,3+ Trade Days,Max Trades/Day,Trade Probability %,Avg Trades/Day,Total Trades,Closed Trades,Wins,Losses,Open,Longs,Shorts,Win Rate %,Long Win Rate %,Short Win Rate %,Net PnL,Gross Profit,Gross Loss,Profit Factor,Avg PnL,Avg Win,Avg Loss,Total Trading Days\n',
+    'Resolution,Bucket Index,Label (UTC),Days With Candles,Days With Trades,0-Trade Days,1-Trade Days,2-Trade Days,3+ Trade Days,Max Trades/Day,Trade Probability %,Avg Trades/Day,Total Trades,Closed Trades,Wins,Losses,Open,Longs,Shorts,Win Rate %,Long Win Rate %,Short Win Rate %,Net PnL,Gross Profit,Gross Loss,Profit Factor,Avg PnL,Avg Win,Avg Loss,Total Trading Days,Total Winning Trades,Total Losing Trades,Max Winning Streak,Max Losing Streak,Total Buy (Long) Trades,Total Sell (Short) Trades,Buy Winning Trades,Buy Losing Trades,Buy Win Rate %,Sell Winning Trades,Sell Losing Trades,Sell Win Rate %\n',
   ];
 
   const rows: string[] = [];
@@ -125,6 +139,18 @@ export function buildSessionStatsCsvBlob(result: BacktestResult): Blob {
         b.avgWin.toFixed(2),
         b.avgLoss.toFixed(2),
         i === 0 ? totalTradingDays : '',
+        i === 0 ? winningTrades : '',
+        i === 0 ? losingTrades : '',
+        i === 0 ? maxConsecutiveWins : '',
+        i === 0 ? maxConsecutiveLosses : '',
+        i === 0 ? longTrades : '',
+        i === 0 ? shortTrades : '',
+        i === 0 ? longWinningTrades : '',
+        i === 0 ? longLosingTrades : '',
+        i === 0 ? longWinRate.toFixed(2) : '',
+        i === 0 ? shortWinningTrades : '',
+        i === 0 ? shortLosingTrades : '',
+        i === 0 ? shortWinRate.toFixed(2) : '',
       ].join(',') + '\n'
     );
   }
@@ -155,13 +181,25 @@ export function buildSessionStatsCsvBlob(result: BacktestResult): Blob {
           m.longTrades,
           m.shortTrades,
           m.winRate.toFixed(2),
-          '',
-          '',
+          m.longWinRate.toFixed(2),
+          m.shortWinRate.toFixed(2),
           m.netPnl.toFixed(2),
           m.grossProfit.toFixed(2),
           m.grossLoss.toFixed(2),
           '',
           m.avgPnl.toFixed(2),
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
           '',
           '',
           '',
@@ -172,6 +210,62 @@ export function buildSessionStatsCsvBlob(result: BacktestResult): Blob {
 
   parts.push(rows.join(''));
   return new Blob(parts, { type: 'text/csv;charset=utf-8' });
+}
+
+/**
+ * Builds a concise strategy summary CSV Blob including winning/losing trade counts
+ * and maximum winning/losing streaks.
+ */
+export function buildSummaryCsvBlob(
+  result: BacktestResult,
+  datasetName: string,
+  sourceTf: string,
+  targetTf: string
+): Blob {
+  const m = result.metrics;
+  const rows: Array<[string, string | number]> = [
+    ['Strategy', result.strategyTitle],
+    ['Dataset', datasetName],
+    ['Source Timeframe', sourceTf],
+    ['Backtest Timeframe', targetTf],
+    ['Total Bars', m.totalBars],
+    ['Bars In Range', m.barsInRange],
+    ['Initial Capital', m.initialCapital.toFixed(2)],
+    ['Final Equity', m.finalEquity.toFixed(2)],
+    ['Net Profit', m.netProfit.toFixed(2)],
+    ['Net Profit %', m.netProfitPercent.toFixed(4)],
+    ['Gross Profit', m.grossProfit.toFixed(2)],
+    ['Gross Loss', m.grossLoss.toFixed(2)],
+    ['Total Commission', m.totalCommission.toFixed(4)],
+    ['Total Trades', m.totalTrades],
+    ['Closed Trades', m.closedTrades],
+    ['Open Trades', Math.max(0, m.totalTrades - m.closedTrades)],
+    ['Winning Trades', m.winningTrades],
+    ['Losing Trades', m.losingTrades],
+    ['Win Rate %', m.winRate.toFixed(4)],
+    ['Buy (Long) Trades', m.longTrades],
+    ['Buy Winning Trades', m.longWinningTrades],
+    ['Buy Losing Trades', m.longLosingTrades],
+    ['Buy Win Rate %', m.longWinRate.toFixed(4)],
+    ['Sell (Short) Trades', m.shortTrades],
+    ['Sell Winning Trades', m.shortWinningTrades],
+    ['Sell Losing Trades', m.shortLosingTrades],
+    ['Sell Win Rate %', m.shortWinRate.toFixed(4)],
+    ['Max Winning Streak', m.maxConsecutiveWins],
+    ['Max Losing Streak', m.maxConsecutiveLosses],
+    ['Profit Factor', m.profitFactor.toFixed(4)],
+    ['Expectancy', m.expectancy.toFixed(4)],
+    ['Avg Win', m.avgWin.toFixed(2)],
+    ['Avg Loss', m.avgLoss.toFixed(2)],
+    ['Largest Win', m.largestWin.toFixed(2)],
+    ['Largest Loss', m.largestLoss.toFixed(2)],
+    ['Max Drawdown ($)', m.maxDrawdownAmount.toFixed(2)],
+    ['Max Drawdown %', m.maxDrawdownPercent.toFixed(4)],
+    ['Sharpe Ratio', m.sharpeRatio.toFixed(4)],
+    ['Sortino Ratio', m.sortinoRatio.toFixed(4)],
+  ];
+  const csv = ['Metric,Value', ...rows.map(([k, v]) => `${escapeCsvCell(k)},${escapeCsvCell(v)}`)].join('\n') + '\n';
+  return new Blob([csv], { type: 'text/csv;charset=utf-8' });
 }
 
 /**

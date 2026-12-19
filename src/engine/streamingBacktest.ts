@@ -50,10 +50,24 @@ export interface StreamingBacktestProgress {
   barsProcessed: number;
   tradesCount: number;
   closedTrades: number;
+  winningTrades: number;
+  losingTrades: number;
+  longTrades: number;
+  shortTrades: number;
+  longWinningTrades: number;
+  longLosingTrades: number;
+  shortWinningTrades: number;
+  shortLosingTrades: number;
+  longWinRate: number;
+  shortWinRate: number;
+  maxConsecutiveWins: number;
+  maxConsecutiveLosses: number;
   netProfit: number;
   winRate: number;
   maxDrawdownPercent: number;
   speedBytesPerSec: number;
+  liveMode: boolean;
+  intrabarResolution: boolean;
 }
 
 export interface StreamingBacktestResult {
@@ -198,10 +212,24 @@ export async function runChunkedStreamingBacktest(
       barsProcessed: session.getTotalBarsProcessed(),
       tradesCount: session.getTradesCount(),
       closedTrades: snap.metrics.closedTrades,
+      winningTrades: snap.metrics.winningTrades,
+      losingTrades: snap.metrics.losingTrades,
+      longTrades: snap.metrics.longTrades,
+      shortTrades: snap.metrics.shortTrades,
+      longWinningTrades: snap.metrics.longWinningTrades,
+      longLosingTrades: snap.metrics.longLosingTrades,
+      shortWinningTrades: snap.metrics.shortWinningTrades,
+      shortLosingTrades: snap.metrics.shortLosingTrades,
+      longWinRate: snap.metrics.longWinRate,
+      shortWinRate: snap.metrics.shortWinRate,
+      maxConsecutiveWins: snap.metrics.maxConsecutiveWins,
+      maxConsecutiveLosses: snap.metrics.maxConsecutiveLosses,
       netProfit: snap.metrics.netProfit,
       winRate: snap.metrics.winRate,
       maxDrawdownPercent: snap.metrics.maxDrawdownPercent,
       speedBytesPerSec: bytesRead / elapsedSec,
+      liveMode: true,
+      intrabarResolution: isAggregating,
     });
   };
 
@@ -481,7 +509,7 @@ export async function runChunkedStreamingBacktest(
     warnings.push(`Skipped ${skippedRows.toLocaleString()} malformed rows.`);
   }
   warnings.push(
-    `Continuously backtested ${totalOutputBars.toLocaleString()} ${effectiveTargetTf} bars (${rowsParsed.toLocaleString()} source ${config.sourceTimeframe} rows) across ${chunksProcessed.toLocaleString()} uninterrupted chunk${chunksProcessed === 1 ? '' : 's'}.`
+    `Live Mode backtest completed across ${totalOutputBars.toLocaleString()} ${effectiveTargetTf} bars (${rowsParsed.toLocaleString()} source ${config.sourceTimeframe} rows${isAggregating ? ' with exact intrabar tick order' : ''}) in ${chunksProcessed.toLocaleString()} uninterrupted chunk${chunksProcessed === 1 ? '' : 's'}.`
   );
   if (totalOutputBars > chartCandles.length) {
     warnings.push(

@@ -42,8 +42,8 @@ class TpSlPaneRenderer implements IPrimitivePaneRenderer {
         const slHeight = Math.abs(r.ySl - r.yEntry);
         if (slHeight > 0.5) {
           context.fillStyle = r.slHit
-            ? 'rgba(239, 83, 80, 0.28)'
-            : 'rgba(239, 83, 80, 0.10)';
+            ? 'rgba(251, 113, 133, 0.28)'
+            : 'rgba(251, 113, 133, 0.11)';
           context.fillRect(left, slTop, width, slHeight);
         }
 
@@ -52,28 +52,28 @@ class TpSlPaneRenderer implements IPrimitivePaneRenderer {
         const tpHeight = Math.abs(r.yTp - r.yEntry);
         if (tpHeight > 0.5) {
           context.fillStyle = r.tpHit
-            ? 'rgba(38, 166, 154, 0.28)'
-            : 'rgba(38, 166, 154, 0.10)';
+            ? 'rgba(125, 211, 252, 0.26)'
+            : 'rgba(125, 211, 252, 0.10)';
           context.fillRect(left, tpTop, width, tpHeight);
         }
 
-        // Entry Line (muted gold/amber)
-        context.strokeStyle = 'rgba(245, 158, 11, 0.80)';
+        // Entry Line (bright chrome silver)
+        context.strokeStyle = 'rgba(230, 236, 245, 0.85)';
         context.lineWidth = 1;
         context.beginPath();
         context.moveTo(left, r.yEntry);
         context.lineTo(left + width, r.yEntry);
         context.stroke();
 
-        // SL Line (#ef5350)
-        context.strokeStyle = 'rgba(239, 83, 80, 0.85)';
+        // SL Line (#FB7185)
+        context.strokeStyle = 'rgba(251, 113, 133, 0.88)';
         context.beginPath();
         context.moveTo(left, r.ySl);
         context.lineTo(left + width, r.ySl);
         context.stroke();
 
-        // TP Line (#26a69a)
-        context.strokeStyle = 'rgba(38, 166, 154, 0.85)';
+        // TP Line (#7DD3FC)
+        context.strokeStyle = 'rgba(125, 211, 252, 0.90)';
         context.beginPath();
         context.moveTo(left, r.yTp);
         context.lineTo(left + width, r.yTp);

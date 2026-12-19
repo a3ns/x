@@ -46,6 +46,8 @@ export function createEmptyTimeAnalysis(): TimeSessionAnalysis {
         longTrades: 0,
         shortTrades: 0,
         winRate: 0,
+        longWinRate: 0,
+        shortWinRate: 0,
         netPnl: 0,
         grossProfit: 0,
         grossLoss: 0,
@@ -114,6 +116,10 @@ export function computeTimeSessionAnalysis(
   const minOpenTrades = new Int32Array(1440);
   const minLongTrades = new Int32Array(1440);
   const minShortTrades = new Int32Array(1440);
+  const minLongClosed = new Int32Array(1440);
+  const minLongWins = new Int32Array(1440);
+  const minShortClosed = new Int32Array(1440);
+  const minShortWins = new Int32Array(1440);
   const minNetPnl = new Float64Array(1440);
   const minGrossProfit = new Float64Array(1440);
   const minGrossLoss = new Float64Array(1440);
@@ -246,11 +252,19 @@ export function computeTimeSessionAnalysis(
       }
 
       if (tr.side === 'long') {
+        minLongClosed[minOfDay]++;
         bktLongClosed[bktIdx]++;
-        if (tr.pnl > 0) bktLongWins[bktIdx]++;
+        if (tr.pnl > 0) {
+          minLongWins[minOfDay]++;
+          bktLongWins[bktIdx]++;
+        }
       } else {
+        minShortClosed[minOfDay]++;
         bktShortClosed[bktIdx]++;
-        if (tr.pnl > 0) bktShortWins[bktIdx]++;
+        if (tr.pnl > 0) {
+          minShortWins[minOfDay]++;
+          bktShortWins[bktIdx]++;
+        }
       }
     }
   }
@@ -325,6 +339,8 @@ export function computeTimeSessionAnalysis(
         longTrades: mLong,
         shortTrades: mShort,
         winRate: mClosed > 0 ? (mWin / mClosed) * 100 : 0,
+        longWinRate: minLongClosed[m] > 0 ? (minLongWins[m] / minLongClosed[m]) * 100 : 0,
+        shortWinRate: minShortClosed[m] > 0 ? (minShortWins[m] / minShortClosed[m]) * 100 : 0,
         netPnl: mNet,
         grossProfit: mGP,
         grossLoss: mGL,
@@ -420,6 +436,10 @@ export class TimeSessionAccumulator {
   private minOpenTrades = new Int32Array(1440);
   private minLongTrades = new Int32Array(1440);
   private minShortTrades = new Int32Array(1440);
+  private minLongClosed = new Int32Array(1440);
+  private minLongWins = new Int32Array(1440);
+  private minShortClosed = new Int32Array(1440);
+  private minShortWins = new Int32Array(1440);
   private minNetPnl = new Float64Array(1440);
   private minGrossProfit = new Float64Array(1440);
   private minGrossLoss = new Float64Array(1440);
@@ -466,6 +486,10 @@ export class TimeSessionAccumulator {
     this.minOpenTrades.fill(0);
     this.minLongTrades.fill(0);
     this.minShortTrades.fill(0);
+    this.minLongClosed.fill(0);
+    this.minLongWins.fill(0);
+    this.minShortClosed.fill(0);
+    this.minShortWins.fill(0);
     this.minNetPnl.fill(0);
     this.minGrossProfit.fill(0);
     this.minGrossLoss.fill(0);
@@ -595,11 +619,19 @@ export class TimeSessionAccumulator {
           }
 
           if (tr.side === 'long') {
+            this.minLongClosed[minOfDay]++;
             this.bktLongClosed[bktIdx]++;
-            if (tr.pnl > 0) this.bktLongWins[bktIdx]++;
+            if (tr.pnl > 0) {
+              this.minLongWins[minOfDay]++;
+              this.bktLongWins[bktIdx]++;
+            }
           } else {
+            this.minShortClosed[minOfDay]++;
             this.bktShortClosed[bktIdx]++;
-            if (tr.pnl > 0) this.bktShortWins[bktIdx]++;
+            if (tr.pnl > 0) {
+              this.minShortWins[minOfDay]++;
+              this.bktShortWins[bktIdx]++;
+            }
           }
         }
       }
@@ -693,6 +725,8 @@ export class TimeSessionAccumulator {
           longTrades: mLong,
           shortTrades: mShort,
           winRate: mClosed > 0 ? (mWin / mClosed) * 100 : 0,
+          longWinRate: this.minLongClosed[m] > 0 ? (this.minLongWins[m] / this.minLongClosed[m]) * 100 : 0,
+          shortWinRate: this.minShortClosed[m] > 0 ? (this.minShortWins[m] / this.minShortClosed[m]) * 100 : 0,
           netPnl: mNet,
           grossProfit: mGP,
           grossLoss: mGL,
@@ -804,6 +838,10 @@ export class StreamingTimeSessionAccumulator {
   private minOpenTrades = new Int32Array(1440);
   private minLongTrades = new Int32Array(1440);
   private minShortTrades = new Int32Array(1440);
+  private minLongClosed = new Int32Array(1440);
+  private minLongWins = new Int32Array(1440);
+  private minShortClosed = new Int32Array(1440);
+  private minShortWins = new Int32Array(1440);
   private minNetPnl = new Float64Array(1440);
   private minGrossProfit = new Float64Array(1440);
   private minGrossLoss = new Float64Array(1440);
@@ -935,11 +973,19 @@ export class StreamingTimeSessionAccumulator {
       }
 
       if (tr.side === 'long') {
+        this.minLongClosed[minOfDay]++;
         this.bktLongClosed[bktIdx]++;
-        if (tr.pnl > 0) this.bktLongWins[bktIdx]++;
+        if (tr.pnl > 0) {
+          this.minLongWins[minOfDay]++;
+          this.bktLongWins[bktIdx]++;
+        }
       } else {
+        this.minShortClosed[minOfDay]++;
         this.bktShortClosed[bktIdx]++;
-        if (tr.pnl > 0) this.bktShortWins[bktIdx]++;
+        if (tr.pnl > 0) {
+          this.minShortWins[minOfDay]++;
+          this.bktShortWins[bktIdx]++;
+        }
       }
 
       this.scannedClosedTrades = i + 1;
@@ -1020,6 +1066,8 @@ export class StreamingTimeSessionAccumulator {
           longTrades: mLong,
           shortTrades: mShort,
           winRate: mClosed > 0 ? (mWin / mClosed) * 100 : 0,
+          longWinRate: this.minLongClosed[m] > 0 ? (this.minLongWins[m] / this.minLongClosed[m]) * 100 : 0,
+          shortWinRate: this.minShortClosed[m] > 0 ? (this.minShortWins[m] / this.minShortClosed[m]) * 100 : 0,
           netPnl: mNet,
           grossProfit: mGP,
           grossLoss: mGL,

@@ -7,15 +7,10 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { BacktestMetrics } from '../engine/types';
+import { ChromeSparkle } from './ChromeSparkle';
 
 interface KpiStripProps {
   metrics: BacktestMetrics;
-}
-
-function formatCompactCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 100_000) return `${Math.round(n / 1_000)}k`;
-  return n.toLocaleString();
 }
 
 export function KpiStrip({ metrics }: KpiStripProps) {
@@ -27,43 +22,50 @@ export function KpiStrip({ metrics }: KpiStripProps) {
       label: 'Net Profit',
       value: `${netPositive ? '+' : ''}${metrics.netProfit.toFixed(2)}`,
       sub: `${netPositive ? '+' : ''}${metrics.netProfitPercent.toFixed(2)}%`,
-      color: netPositive ? 'text-[#26a69a]' : 'text-[#ef5350]',
+      color: netPositive ? 'text-[#C2EBFF] chrome-metric-glow' : 'text-[#FB7185]',
       icon: netPositive ? TrendingUp : TrendingDown,
+      iconColor: netPositive ? 'text-[#7DD3FC]' : 'text-[#FB7185]',
+      featured: true,
     },
     {
       label: 'Win Rate',
       value: `${metrics.winRate.toFixed(1)}%`,
-      sub: `${metrics.winningTrades.toLocaleString()}W/${metrics.losingTrades.toLocaleString()}L`,
-      color: metrics.winRate >= 50 ? 'text-[#26a69a]' : 'text-[#d1d4dc]',
+      sub: `${metrics.winningTrades.toLocaleString()}W / ${metrics.losingTrades.toLocaleString()}L`,
+      color: metrics.winRate >= 50 ? 'text-[#F4F7FB] chrome-metric-glow' : 'text-[#E6ECF5]',
       icon: Award,
+      iconColor: 'text-[#E6ECF5]',
+    },
+    {
+      label: 'Buy / Sell Trades',
+      value: `${metrics.longTrades.toLocaleString()} / ${metrics.shortTrades.toLocaleString()}`,
+      sub: `B ${metrics.longWinRate.toFixed(0)}% · S ${metrics.shortWinRate.toFixed(0)}%`,
+      color: 'text-[#F4F7FB]',
+      icon: BarChart3,
+      iconColor: 'text-[#7DD3FC]',
+    },
+    {
+      label: 'Wins / Losses',
+      value: `${metrics.winningTrades.toLocaleString()} / ${metrics.losingTrades.toLocaleString()}`,
+      sub: `Streak ${metrics.maxConsecutiveWins}W · ${metrics.maxConsecutiveLosses}L`,
+      color: 'text-[#F4F7FB]',
+      icon: BarChart3,
+      iconColor: 'text-[#9FB0C7]',
     },
     {
       label: 'Profit Factor',
       value: metrics.profitFactor.toFixed(2),
       sub: `Exp ${metrics.expectancy >= 0 ? '+' : ''}${metrics.expectancy.toFixed(2)}`,
-      color: pfPositive ? 'text-[#26a69a]' : 'text-[#ef5350]',
+      color: pfPositive ? 'text-[#E6ECF5] chrome-metric-glow' : 'text-[#FB7185]',
       icon: Scale,
+      iconColor: pfPositive ? 'text-[#9FB0C7]' : 'text-[#FB7185]',
     },
     {
-      label: 'Max Drawdown',
+      label: 'Max DD / Sharpe',
       value: `-${metrics.maxDrawdownPercent.toFixed(2)}%`,
-      sub: `-${metrics.maxDrawdownAmount.toFixed(2)}`,
-      color: 'text-[#ef5350]',
-      icon: TrendingDown,
-    },
-    {
-      label: 'Closed Trades',
-      value: metrics.closedTrades.toLocaleString(),
-      sub: `${formatCompactCount(metrics.barsInRange)} bars`,
-      color: 'text-white',
-      icon: BarChart3,
-    },
-    {
-      label: 'Sharpe / Sortino',
-      value: metrics.sharpeRatio.toFixed(2),
-      sub: `Sortino ${metrics.sortinoRatio.toFixed(2)}`,
-      color: metrics.sharpeRatio >= 1 ? 'text-[#26a69a]' : 'text-[#d1d4dc]',
+      sub: `SR ${metrics.sharpeRatio.toFixed(2)}`,
+      color: 'text-[#A9B7CC]',
       icon: Activity,
+      iconColor: 'text-[#8696AD]',
     },
   ];
 
@@ -77,13 +79,21 @@ export function KpiStrip({ metrics }: KpiStripProps) {
         return (
           <div
             key={item.label}
-            className="bg-[#131722] border border-[#2b2b43] rounded-lg px-3 py-2 flex flex-col justify-between min-w-0"
+            className="chrome-glass rounded-xl px-3 py-2 flex flex-col justify-between min-w-0 overflow-hidden transition-colors hover:bg-[#192640]/80"
           >
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="text-[10px] font-medium text-[#758696] tracking-tight truncate">
+            {item.featured && (
+              <ChromeSparkle
+                size={11}
+                subtle
+                className="absolute top-1 right-1"
+                delay="-0.8s"
+              />
+            )}
+            <div className="flex items-center justify-between gap-1.5 pr-1">
+              <span className="text-[10px] font-medium text-[#A9B7CC] tracking-tight truncate">
                 {item.label}
               </span>
-              <Icon className="w-3 h-3 text-[#758696] shrink-0" />
+              <Icon className={`w-3 h-3 shrink-0 opacity-90 ${item.iconColor}`} />
             </div>
             <div className="mt-1 flex items-baseline justify-between gap-1.5 min-w-0">
               <span
@@ -92,7 +102,7 @@ export function KpiStrip({ metrics }: KpiStripProps) {
                 {item.value}
               </span>
               <span
-                className="text-[10px] text-[#758696] font-mono-tabular truncate min-w-0 text-right"
+                className="text-[10px] text-[#8696AD] font-mono-tabular truncate min-w-0 text-right"
                 title={item.sub}
               >
                 {item.sub}

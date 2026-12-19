@@ -117,6 +117,14 @@ export interface BacktestMetrics {
   winningTrades: number;
   losingTrades: number;
   winRate: number;
+  longTrades: number;
+  shortTrades: number;
+  longWinningTrades: number;
+  longLosingTrades: number;
+  shortWinningTrades: number;
+  shortLosingTrades: number;
+  longWinRate: number;
+  shortWinRate: number;
   maxDrawdownAmount: number;
   maxDrawdownPercent: number;
   sharpeRatio: number;
@@ -160,6 +168,8 @@ export interface MinuteTimeStats {
   longTrades: number;
   shortTrades: number;
   winRate: number;
+  longWinRate: number;
+  shortWinRate: number;
   netPnl: number;
   grossProfit: number;
   grossLoss: number;

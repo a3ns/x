@@ -260,6 +260,7 @@ enum MemberKind {
   StrategyLong,
   StrategyShort,
   StrategyCash,
+  StrategyFixed,
   StrategyPercentOfEquity,
   StrategyCommissionPercent,
   CurrencyNone,
@@ -368,6 +369,7 @@ const MEMBER_KIND_MAP: Record<string, MemberKind> = {
   'strategy.long': MemberKind.StrategyLong,
   'strategy.short': MemberKind.StrategyShort,
   'strategy.cash': MemberKind.StrategyCash,
+  'strategy.fixed': MemberKind.StrategyFixed,
   'strategy.percent_of_equity': MemberKind.StrategyPercentOfEquity,
   'strategy.commission.percent': MemberKind.StrategyCommissionPercent,
   'currency.NONE': MemberKind.CurrencyNone,
@@ -1408,6 +1410,8 @@ function extractStrategyAndInputs(
   overlay: boolean;
   initialCapital: number;
   commissionPercent: number;
+  defaultQtyType: 'percent_of_equity' | 'cash' | 'fixed';
+  defaultQtyValue: number;
   inputs: PineInputDef[];
   sourceInputVars: Map<string, string>;
 } {
@@ -1416,6 +1420,8 @@ function extractStrategyAndInputs(
   let overlay = true;
   let initialCapital = 1000;
   let commissionPercent = 0;
+  let defaultQtyType: 'percent_of_equity' | 'cash' | 'fixed' = 'percent_of_equity';
+  let defaultQtyValue = 10;
   const inputs: PineInputDef[] = [];
   const constScope = new Map<string, unknown>();
   const sourceInputVars = new Map<string, string>();
@@ -1446,18 +1452,28 @@ function extractStrategyAndInputs(
         const overlayExpr = readNodeArg(stmt.expr, 2, 'overlay');
         const capExpr = stmt.expr.kwArgs['initial_capital'];
         const commExpr = stmt.expr.kwArgs['commission_value'];
+        const qtyTypeExpr = stmt.expr.kwArgs['default_qty_type'];
+        const qtyValExpr = stmt.expr.kwArgs['default_qty_value'];
 
         const tVal = titleExpr ? evalConstLiteral(titleExpr, constScope) : undefined;
         const sVal = shortExpr ? evalConstLiteral(shortExpr, constScope) : undefined;
         const oVal = overlayExpr ? evalConstLiteral(overlayExpr, constScope) : undefined;
         const cVal = capExpr ? evalConstLiteral(capExpr, constScope) : undefined;
         const cmVal = commExpr ? evalConstLiteral(commExpr, constScope) : undefined;
+        const qtVal = qtyTypeExpr ? evalConstLiteral(qtyTypeExpr, constScope) : undefined;
+        const qvVal = qtyValExpr ? evalConstLiteral(qtyValExpr, constScope) : undefined;
 
         if (typeof tVal === 'string') strategyTitle = tVal;
         if (typeof sVal === 'string') shortTitle = sVal;
         if (typeof oVal === 'boolean') overlay = oVal;
         if (typeof cVal === 'number' && Number.isFinite(cVal)) initialCapital = cVal;
         if (typeof cmVal === 'number' && Number.isFinite(cmVal)) commissionPercent = cmVal;
+        if (typeof qtVal === 'string') {
+          if (qtVal === 'strategy.cash' || qtVal === 'cash') defaultQtyType = 'cash';
+          else if (qtVal === 'strategy.fixed' || qtVal === 'fixed') defaultQtyType = 'fixed';
+          else if (qtVal === 'strategy.percent_of_equity' || qtVal === 'percent_of_equity') defaultQtyType = 'percent_of_equity';
+        }
+        if (typeof qvVal === 'number' && Number.isFinite(qvVal) && qvVal > 0) defaultQtyValue = qvVal;
       }
     }
 
@@ -1550,6 +1566,8 @@ function extractStrategyAndInputs(
     overlay,
     initialCapital,
     commissionPercent,
+    defaultQtyType,
+    defaultQtyValue,
     inputs,
     sourceInputVars,
   };
@@ -1858,6 +1876,7 @@ interface ActivePosition {
   slPrice: number | null;
   tpPrice: number | null;
   entryCommission: number;
+  entryId?: string;
 }
 
 interface ClosedTradeRecord {
@@ -1942,6 +1961,14 @@ export function emptyErrorResult(
       winningTrades: 0,
       losingTrades: 0,
       winRate: 0,
+      longTrades: 0,
+      shortTrades: 0,
+      longWinningTrades: 0,
+      longLosingTrades: 0,
+      shortWinningTrades: 0,
+      shortLosingTrades: 0,
+      longWinRate: 0,
+      shortWinRate: 0,
       maxDrawdownAmount: 0,
       maxDrawdownPercent: 0,
       sharpeRatio: 0,
@@ -2449,7 +2476,7 @@ export function runPineBacktest(
       execState.pendingExit = null;
     };
 
-    const openPosition = (side: 'long' | 'short', qty: number, barIdx: number) => {
+    const openPosition = (side: 'long' | 'short', qty: number, barIdx: number, entryId?: string) => {
       if (!Number.isFinite(qty) || qty <= 0) return;
       const entryPrice = closeArr[barIdx];
       const entryComm = Math.abs(entryPrice * qty) * commRate;
@@ -2465,6 +2492,7 @@ export function runPineBacktest(
         slPrice: null,
         tpPrice: null,
         entryCommission: entryComm,
+        entryId,
       };
     };
 
@@ -2612,6 +2640,8 @@ export function runPineBacktest(
               return 'short';
             case MemberKind.StrategyCash:
               return 'cash';
+            case MemberKind.StrategyFixed:
+              return 'fixed';
             case MemberKind.StrategyPercentOfEquity:
               return 'percent_of_equity';
             case MemberKind.StrategyCommissionPercent:
@@ -3227,9 +3257,17 @@ export function runPineBacktest(
             }
 
             case CallKind.StrategyEntry: {
+              const whenNode = node.kwArgs['when'];
+              if (whenNode && !toBool(evalExpr(whenNode, localScope, barIdx))) {
+                return undefined;
+              }
+              const idNode = node.kwArgs['id'] ?? node.posArgs[0];
+              const entryId = idNode ? String(evalExpr(idNode, localScope, barIdx) ?? '') : undefined;
               const dNode = node.kwArgs['direction'] ?? node.posArgs[1];
               const dir = String((dNode ? evalExpr(dNode, localScope, barIdx) : undefined) ?? 'long');
               const qtyNode = node.kwArgs['qty'] ?? node.posArgs[2];
+              const qtyPctNode = node.kwArgs['qty_percent'];
+              const barClose = Math.max(closeArr[barIdx], 1e-9);
               let qty: number;
               if (qtyNode) {
                 const qVal = toNum(evalExpr(qtyNode, localScope, barIdx));
@@ -3237,8 +3275,18 @@ export function runPineBacktest(
                   return undefined;
                 }
                 qty = qVal;
+              } else if (qtyPctNode) {
+                const qPct = toNum(evalExpr(qtyPctNode, localScope, barIdx));
+                if (!Number.isFinite(qPct) || qPct <= 0) {
+                  return undefined;
+                }
+                qty = Math.max(0.01, (cashEquity * (qPct / 100)) / barClose);
+              } else if (meta.defaultQtyType === 'fixed') {
+                qty = Math.max(0.0001, meta.defaultQtyValue);
+              } else if (meta.defaultQtyType === 'cash') {
+                qty = Math.max(0.01, meta.defaultQtyValue / barClose);
               } else {
-                qty = Math.max(0.01, (cashEquity * 0.1) / Math.max(closeArr[barIdx], 1e-9));
+                qty = Math.max(0.01, (cashEquity * (meta.defaultQtyValue / 100)) / barClose);
               }
 
               const side: 'long' | 'short' = dir === 'short' ? 'short' : 'long';
@@ -3246,12 +3294,21 @@ export function runPineBacktest(
                 closeActivePosition(barIdx, closeArr[barIdx], 'Reverse', getBarCloseTime(barIdx));
               }
               if (!execState.activePos) {
-                openPosition(side, qty, barIdx);
+                openPosition(side, qty, barIdx, entryId);
               }
               return undefined;
             }
 
             case CallKind.StrategyExit: {
+              const whenNode = node.kwArgs['when'];
+              if (whenNode && !toBool(evalExpr(whenNode, localScope, barIdx))) {
+                return undefined;
+              }
+              const fromEntryNode = node.kwArgs['from_entry'] ?? node.posArgs[1];
+              const fromEntry = fromEntryNode
+                ? String(evalExpr(fromEntryNode, localScope, barIdx) ?? '')
+                : '';
+
               const pNode = node.kwArgs['profit'];
               const lNode = node.kwArgs['loss'];
               const limNode = node.kwArgs['limit'];
@@ -3266,8 +3323,8 @@ export function runPineBacktest(
               const resolvedProfit = Number.isFinite(pPts) && pPts > 0 ? pPts : null;
               const resolvedLoss = Number.isFinite(lPts) && lPts > 0 ? lPts : null;
               if (execState.pendingExit) {
-                execState.pendingExit.profitPoints = resolvedProfit;
-                execState.pendingExit.lossPoints = resolvedLoss;
+                if (resolvedProfit !== null) execState.pendingExit.profitPoints = resolvedProfit;
+                if (resolvedLoss !== null) execState.pendingExit.lossPoints = resolvedLoss;
               } else {
                 execState.pendingExit = {
                   profitPoints: resolvedProfit,
@@ -3275,7 +3332,12 @@ export function runPineBacktest(
                 };
               }
 
-              if (execState.activePos) {
+              const matchesActive =
+                !fromEntry ||
+                !execState.activePos?.entryId ||
+                execState.activePos.entryId === fromEntry;
+
+              if (execState.activePos && matchesActive) {
                 const isLong = execState.activePos.side === 'long';
                 if (limitPrice !== undefined && Number.isFinite(toNum(limitPrice))) {
                   execState.activePos.tpPrice = toNum(limitPrice);
@@ -3305,7 +3367,19 @@ export function runPineBacktest(
             }
 
             case CallKind.StrategyClose: {
-              if (execState.activePos) {
+              const whenNode = node.kwArgs['when'];
+              if (whenNode && !toBool(evalExpr(whenNode, localScope, barIdx))) {
+                return undefined;
+              }
+              const isCloseAll = node.calleePath === 'strategy.close_all';
+              const idNode = !isCloseAll ? node.kwArgs['id'] ?? node.posArgs[0] : undefined;
+              const targetId = idNode ? String(evalExpr(idNode, localScope, barIdx) ?? '') : '';
+              const matchesActive =
+                isCloseAll ||
+                !targetId ||
+                !execState.activePos?.entryId ||
+                execState.activePos.entryId === targetId;
+              if (execState.activePos && matchesActive) {
                 closeActivePosition(barIdx, closeArr[barIdx], 'Close', getBarCloseTime(barIdx));
               }
               return undefined;
@@ -3721,6 +3795,12 @@ export function runPineBacktest(
     let closedCount = 0;
     let winsCount = 0;
     let lossesCount = 0;
+    let longTradesCount = 0;
+    let shortTradesCount = 0;
+    let longWinsCount = 0;
+    let longLossesCount = 0;
+    let shortWinsCount = 0;
+    let shortLossesCount = 0;
     let grossProfit = 0;
     let grossLossAbs = 0;
     let closedNetSum = 0;
@@ -3733,12 +3813,17 @@ export function runPineBacktest(
 
     for (let t = 0; t < trades.length; t++) {
       const tr = trades[t];
+      const isLong = tr.side === 'long';
+      if (isLong) longTradesCount++;
+      else shortTradesCount++;
       if (tr.exitReason === 'Open') continue;
       closedCount++;
       const pnl = tr.pnl;
       closedNetSum += pnl;
       if (pnl > 0) {
         winsCount++;
+        if (isLong) longWinsCount++;
+        else shortWinsCount++;
         grossProfit += pnl;
         if (pnl > largestWin) largestWin = pnl;
         curWinStreak++;
@@ -3746,6 +3831,8 @@ export function runPineBacktest(
         if (curWinStreak > maxWinStreak) maxWinStreak = curWinStreak;
       } else {
         lossesCount++;
+        if (isLong) longLossesCount++;
+        else shortLossesCount++;
         grossLossAbs += Math.abs(pnl);
         if (pnl < largestLoss) largestLoss = pnl;
         curLossStreak++;
@@ -3761,6 +3848,10 @@ export function runPineBacktest(
     const profitFactor =
       grossLoss > 0 ? grossProfit / grossLoss : grossProfit > 0 ? 99.99 : 0;
     const winRate = closedCount > 0 ? (winsCount / closedCount) * 100 : 0;
+    const longClosedCount = longWinsCount + longLossesCount;
+    const shortClosedCount = shortWinsCount + shortLossesCount;
+    const longWinRate = longClosedCount > 0 ? (longWinsCount / longClosedCount) * 100 : 0;
+    const shortWinRate = shortClosedCount > 0 ? (shortWinsCount / shortClosedCount) * 100 : 0;
     const avgWin = winsCount > 0 ? grossProfit / winsCount : 0;
     const avgLoss = lossesCount > 0 ? -grossLoss / lossesCount : 0;
     const expectancy = closedCount > 0 ? closedNetSum / closedCount : 0;
@@ -3803,6 +3894,14 @@ export function runPineBacktest(
       winningTrades: winsCount,
       losingTrades: lossesCount,
       winRate,
+      longTrades: longTradesCount,
+      shortTrades: shortTradesCount,
+      longWinningTrades: longWinsCount,
+      longLosingTrades: longLossesCount,
+      shortWinningTrades: shortWinsCount,
+      shortLosingTrades: shortLossesCount,
+      longWinRate,
+      shortWinRate,
       maxDrawdownAmount,
       maxDrawdownPercent,
       sharpeRatio,
@@ -3956,6 +4055,8 @@ export function createStreamingPineSession(
       overlay: true,
       initialCapital: 1000,
       commissionPercent: 0,
+      defaultQtyType: 'percent_of_equity',
+      defaultQtyValue: 10,
       inputs: [],
       sourceInputVars: new Map(),
     };
@@ -4257,6 +4358,12 @@ export function createStreamingPineSession(
   let closedCount = 0;
   let winsCount = 0;
   let lossesCount = 0;
+  let longClosedCount = 0;
+  let shortClosedCount = 0;
+  let longWinsCount = 0;
+  let longLossesCount = 0;
+  let shortWinsCount = 0;
+  let shortLossesCount = 0;
   let closedNetSum = 0;
   let largestWin = 0;
   let largestLoss = 0;
@@ -4560,15 +4667,22 @@ export function createStreamingPineSession(
 
       // Online closed-trade statistics (Welford)
       closedCount++;
+      const isLongClose = pos.side === 'long';
+      if (isLongClose) longClosedCount++;
+      else shortClosedCount++;
       closedNetSum += netPnl;
       if (netPnl > 0) {
         winsCount++;
+        if (isLongClose) longWinsCount++;
+        else shortWinsCount++;
         if (netPnl > largestWin) largestWin = netPnl;
         curWinStreak++;
         curLossStreak = 0;
         if (curWinStreak > maxWinStreak) maxWinStreak = curWinStreak;
       } else {
         lossesCount++;
+        if (isLongClose) longLossesCount++;
+        else shortLossesCount++;
         if (netPnl < largestLoss) largestLoss = netPnl;
         curLossStreak++;
         curWinStreak = 0;
@@ -4646,7 +4760,7 @@ export function createStreamingPineSession(
       execState.pendingExit = null;
     };
 
-    const openPosition = (side: 'long' | 'short', qty: number, localIdx: number, globalIdx: number) => {
+    const openPosition = (side: 'long' | 'short', qty: number, localIdx: number, globalIdx: number, entryId?: string) => {
       if (!Number.isFinite(qty) || qty <= 0) return;
       const entryPrice = closeArr[localIdx];
       const entryComm = Math.abs(entryPrice * qty) * commRate;
@@ -4662,6 +4776,7 @@ export function createStreamingPineSession(
         slPrice: null,
         tpPrice: null,
         entryCommission: entryComm,
+        entryId,
       };
     };
 
@@ -4805,6 +4920,8 @@ export function createStreamingPineSession(
               return 'short';
             case MemberKind.StrategyCash:
               return 'cash';
+            case MemberKind.StrategyFixed:
+              return 'fixed';
             case MemberKind.StrategyPercentOfEquity:
               return 'percent_of_equity';
             case MemberKind.StrategyCommissionPercent:
@@ -5587,9 +5704,17 @@ export function createStreamingPineSession(
             }
 
             case CallKind.StrategyEntry: {
+              const whenNode = node.kwArgs['when'];
+              if (whenNode && !toBool(evalExpr(whenNode, localScope, barIdx))) {
+                return undefined;
+              }
+              const idNode = node.kwArgs['id'] ?? node.posArgs[0];
+              const entryId = idNode ? String(evalExpr(idNode, localScope, barIdx) ?? '') : undefined;
               const dNode = node.kwArgs['direction'] ?? node.posArgs[1];
               const dir = String((dNode ? evalExpr(dNode, localScope, barIdx) : undefined) ?? 'long');
               const qtyNode = node.kwArgs['qty'] ?? node.posArgs[2];
+              const qtyPctNode = node.kwArgs['qty_percent'];
+              const barClose = Math.max(closeArr[barIdx], 1e-9);
               let qty: number;
               if (qtyNode) {
                 const qVal = toNum(evalExpr(qtyNode, localScope, barIdx));
@@ -5597,8 +5722,18 @@ export function createStreamingPineSession(
                   return undefined;
                 }
                 qty = qVal;
+              } else if (qtyPctNode) {
+                const qPct = toNum(evalExpr(qtyPctNode, localScope, barIdx));
+                if (!Number.isFinite(qPct) || qPct <= 0) {
+                  return undefined;
+                }
+                qty = Math.max(0.01, (cashEquity * (qPct / 100)) / barClose);
+              } else if (meta.defaultQtyType === 'fixed') {
+                qty = Math.max(0.0001, meta.defaultQtyValue);
+              } else if (meta.defaultQtyType === 'cash') {
+                qty = Math.max(0.01, meta.defaultQtyValue / barClose);
               } else {
-                qty = Math.max(0.01, (cashEquity * 0.1) / Math.max(closeArr[barIdx], 1e-9));
+                qty = Math.max(0.01, (cashEquity * (meta.defaultQtyValue / 100)) / barClose);
               }
 
               const side: 'long' | 'short' = dir === 'short' ? 'short' : 'long';
@@ -5607,12 +5742,21 @@ export function createStreamingPineSession(
                 closeActivePosition(barIdx, gBar, closeArr[barIdx], 'Reverse', getBarCloseTime(barIdx));
               }
               if (!execState.activePos) {
-                openPosition(side, qty, barIdx, gBar);
+                openPosition(side, qty, barIdx, gBar, entryId);
               }
               return undefined;
             }
 
             case CallKind.StrategyExit: {
+              const whenNode = node.kwArgs['when'];
+              if (whenNode && !toBool(evalExpr(whenNode, localScope, barIdx))) {
+                return undefined;
+              }
+              const fromEntryNode = node.kwArgs['from_entry'] ?? node.posArgs[1];
+              const fromEntry = fromEntryNode
+                ? String(evalExpr(fromEntryNode, localScope, barIdx) ?? '')
+                : '';
+
               const pNode = node.kwArgs['profit'];
               const lNode = node.kwArgs['loss'];
               const limNode = node.kwArgs['limit'];
@@ -5627,8 +5771,8 @@ export function createStreamingPineSession(
               const resolvedProfit = Number.isFinite(pPts) && pPts > 0 ? pPts : null;
               const resolvedLoss = Number.isFinite(lPts) && lPts > 0 ? lPts : null;
               if (execState.pendingExit) {
-                execState.pendingExit.profitPoints = resolvedProfit;
-                execState.pendingExit.lossPoints = resolvedLoss;
+                if (resolvedProfit !== null) execState.pendingExit.profitPoints = resolvedProfit;
+                if (resolvedLoss !== null) execState.pendingExit.lossPoints = resolvedLoss;
               } else {
                 execState.pendingExit = {
                   profitPoints: resolvedProfit,
@@ -5636,7 +5780,12 @@ export function createStreamingPineSession(
                 };
               }
 
-              if (execState.activePos) {
+              const matchesActive =
+                !fromEntry ||
+                !execState.activePos?.entryId ||
+                execState.activePos.entryId === fromEntry;
+
+              if (execState.activePos && matchesActive) {
                 const isLong = execState.activePos.side === 'long';
                 if (limitPrice !== undefined && Number.isFinite(toNum(limitPrice))) {
                   execState.activePos.tpPrice = toNum(limitPrice);
@@ -5666,7 +5815,19 @@ export function createStreamingPineSession(
             }
 
             case CallKind.StrategyClose: {
-              if (execState.activePos) {
+              const whenNode = node.kwArgs['when'];
+              if (whenNode && !toBool(evalExpr(whenNode, localScope, barIdx))) {
+                return undefined;
+              }
+              const isCloseAll = node.calleePath === 'strategy.close_all';
+              const idNode = !isCloseAll ? node.kwArgs['id'] ?? node.posArgs[0] : undefined;
+              const targetId = idNode ? String(evalExpr(idNode, localScope, barIdx) ?? '') : '';
+              const matchesActive =
+                isCloseAll ||
+                !targetId ||
+                !execState.activePos?.entryId ||
+                execState.activePos.entryId === targetId;
+              if (execState.activePos && matchesActive) {
                 closeActivePosition(
                   barIdx,
                   barIdx + globalOffset,
@@ -6114,6 +6275,14 @@ export function createStreamingPineSession(
       downsideDev > 0 ? (retMean / downsideDev) * Math.sqrt(closedCount) : 0;
 
     const totalTrades = trades.length + (openTail ? 1 : 0);
+    const longTrades =
+      longClosedCount + (openTail && openTail.trade.side === 'long' ? 1 : 0);
+    const shortTrades =
+      shortClosedCount + (openTail && openTail.trade.side === 'short' ? 1 : 0);
+    const longWinRate =
+      longClosedCount > 0 ? (longWinsCount / longClosedCount) * 100 : 0;
+    const shortWinRate =
+      shortClosedCount > 0 ? (shortWinsCount / shortClosedCount) * 100 : 0;
 
     const metrics: BacktestMetrics = {
       initialCapital: meta.initialCapital,
@@ -6128,6 +6297,14 @@ export function createStreamingPineSession(
       winningTrades: winsCount,
       losingTrades: lossesCount,
       winRate,
+      longTrades,
+      shortTrades,
+      longWinningTrades: longWinsCount,
+      longLosingTrades: longLossesCount,
+      shortWinningTrades: shortWinsCount,
+      shortLosingTrades: shortLossesCount,
+      longWinRate,
+      shortWinRate,
       maxDrawdownAmount,
       maxDrawdownPercent,
       sharpeRatio,

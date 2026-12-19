@@ -27,7 +27,9 @@ import {
   type WorkerRequest,
   type WorkerResponse,
 } from './engine/backtestWorker';
+import { AmbientBackground } from './components/AmbientBackground';
 import { AnalyticsDock } from './components/AnalyticsDock';
+import { ChromeSparkle } from './components/ChromeSparkle';
 import {
   CandlestickChart,
   type LiveStepMode,
@@ -110,20 +112,20 @@ class TerminalErrorBoundary extends Component<
   render() {
     if (this.state.errorMessage) {
       return (
-        <div className="min-h-screen w-screen bg-[#0E1015] text-white flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#131722] border border-[#ef5350]/60 rounded-xl p-5 space-y-3">
-            <div className="flex items-center gap-2 text-[#ef5350] text-sm font-semibold">
+        <div className="min-h-screen w-screen bg-[#06090F] text-[#F4F7FB] flex items-center justify-center p-6">
+          <div className="max-w-md w-full chrome-glass-strong border border-[#FB7185]/45 rounded-xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-[#FB7185] text-sm font-semibold">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>Workspace Recovery</span>
             </div>
-            <p className="text-xs text-[#d1d4dc] leading-relaxed">{this.state.errorMessage}</p>
+            <p className="text-xs text-[#A9B7CC] leading-relaxed">{this.state.errorMessage}</p>
             <button
               type="button"
               onClick={() => {
                 this.setState({ errorMessage: null });
                 this.props.onReset();
               }}
-              className="px-3.5 py-1.5 rounded-lg bg-[#2962FF] hover:bg-[#1e53e5] text-xs font-semibold text-white cursor-pointer"
+              className="btn-chrome-primary px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer"
             >
               Restore Sample Workspace
             </button>
@@ -1307,10 +1309,24 @@ export default function App() {
       barsProcessed: 0,
       tradesCount: 0,
       closedTrades: 0,
+      winningTrades: 0,
+      losingTrades: 0,
+      longTrades: 0,
+      shortTrades: 0,
+      longWinningTrades: 0,
+      longLosingTrades: 0,
+      shortWinningTrades: 0,
+      shortLosingTrades: 0,
+      longWinRate: 0,
+      shortWinRate: 0,
+      maxConsecutiveWins: 0,
+      maxConsecutiveLosses: 0,
       netProfit: 0,
       winRate: 0,
       maxDrawdownPercent: 0,
       speedBytesPerSec: 0,
+      liveMode: true,
+      intrabarResolution: compareTimeframes(effectiveTargetTf, confirmedSourceTf) > 0,
     });
 
     const worker = workerRef.current ?? spawnWorkerRef.current();
@@ -1803,6 +1819,19 @@ export default function App() {
     setAppliedPineCode(pineCode);
   };
 
+  const handleRunLiveModeBacktest = () => {
+    setAppliedPineCode(pineCode);
+    if (dataset.candles.length === 0) return;
+    setReplayEnabled(true);
+    setLiveStepMode(preparedData.isAggregated ? 'tick' : 'bar');
+    setLiveSourceIdx(0);
+    setIsReplayPlaying(true);
+    setIsPickingReplayBar(false);
+    setFocusRange(null);
+    setJumpDate(formatUtcDateInput(dataset.candles[0].time));
+    setNavTarget((prev) => ({ index: 0, seq: (prev?.seq ?? 0) + 1, mode: 'bar' }));
+  };
+
   const handleSelectPreset = (code: string) => {
     setPineCode(code);
     setAppliedPineCode(code);
@@ -2227,8 +2256,9 @@ export default function App() {
 
   return (
     <TerminalErrorBoundary onReset={handleResetWorkspace}>
+      <AmbientBackground />
       <div
-        className={`w-screen bg-[#0E1015] text-white flex flex-col p-2 gap-2 ${
+        className={`relative z-0 w-screen bg-transparent text-[#F4F7FB] flex flex-col p-2 gap-2 ${
           isChartFullscreen
             ? 'h-screen overflow-hidden'
             : 'min-h-screen lg:h-screen overflow-y-auto lg:overflow-hidden'
@@ -2418,26 +2448,37 @@ export default function App() {
 
         {/* Institutional Terminal Top Bar */}
         {!isChartFullscreen && (
-          <header className="h-11 shrink-0 bg-[#131722] border border-[#2b2b43] rounded-xl px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
+          <header className="h-12 shrink-0 chrome-header-bar rounded-xl px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex items-center gap-2 shrink-0">
-                <ChartIcon className="w-4 h-4 text-[#2962FF]" />
-                <h1 className="text-sm font-semibold tracking-tight text-white whitespace-nowrap">
-                  QuantForge<span className="hidden sm:inline"> Terminal</span>
-                </h1>
+              <div className="relative flex items-center gap-2 shrink-0">
+                <div className="relative flex items-center justify-center w-6 h-6 rounded-md bg-[#0D1422]/85 border border-[#9FB0C7]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+                  <ChartIcon className="w-3.5 h-3.5 text-[#E6ECF5]" />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <h1 className="font-display text-lg font-extrabold tracking-wider uppercase leading-none chrome-text-metallic whitespace-nowrap">
+                    QuantForge<span className="hidden sm:inline"> Terminal</span>
+                  </h1>
+                  <ChromeSparkle size={12} className="-mt-2 hidden sm:inline-block" delay="-1.2s" />
+                  <span
+                    className="chrome-stamp-777 hidden xl:inline-flex items-center px-1.5 py-[1px] rounded text-[9px] font-bold leading-none select-none"
+                    aria-hidden="true"
+                  >
+                    777
+                  </span>
+                </div>
               </div>
-              <span className="hidden md:inline text-[#2b2b43]" aria-hidden="true">
+              <span className="hidden md:inline text-[#9FB0C7]/28" aria-hidden="true">
                 |
               </span>
-              <div className="hidden md:flex items-center gap-2 text-xs text-[#758696] truncate">
-                <span className="text-[#d1d4dc] font-mono-tabular truncate">{dataset.name}</span>
+              <div className="hidden md:flex items-center gap-2 text-xs text-[#8696AD] truncate">
+                <span className="text-[#DCE4F0] font-mono-tabular truncate">{dataset.name}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular text-[#26a69a] font-medium">
+                <span className="font-mono-tabular text-[#7DD3FC] font-medium">
                   {activeTimeframe}
                   {sourceTimeframe !== activeTimeframe ? ` (${sourceTimeframe})` : ''}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular">
+                <span className="font-mono-tabular text-[#A9B7CC]">
                   {chartCandlesAll.length.toLocaleString()} bars
                 </span>
               </div>
@@ -2449,9 +2490,9 @@ export default function App() {
                 onClick={() => quickUploadRef.current?.click()}
                 disabled={isParsingCsv}
                 aria-label="Upload CSV"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0E1015] border border-[#2b2b43] hover:border-[#758696] disabled:opacity-60 text-xs font-medium text-[#d1d4dc] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-60 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-[#2962FF]" />
+                <Upload className="w-3.5 h-3.5 text-[#E6ECF5]" />
                 <span className="hidden sm:inline">
                   {isParsingCsv
                     ? `Parsing${parseProgress !== null ? ` ${parseProgress}%` : '...'}`
@@ -2466,9 +2507,9 @@ export default function App() {
                 disabled={isParsingCsv}
                 data-testid="topbar-drive-import-btn"
                 title="Browse CSV files in Google Drive and save directly into project data/ folder"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0E1015] border border-[#2b2b43] hover:border-[#26a69a] disabled:opacity-50 text-xs font-medium text-[#d1d4dc] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-50 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <CloudDownload className="w-3.5 h-3.5 text-[#26a69a]" />
+                <CloudDownload className="w-3.5 h-3.5 text-[#7DD3FC]" />
                 <span className="hidden sm:inline">Drive → data/</span>
               </button>
 
@@ -2478,9 +2519,9 @@ export default function App() {
                 disabled={dataset.candles.length === 0 || isParsingCsv}
                 data-testid="topbar-save-csv-btn"
                 title="Save loaded CSV candles to browser library (choose timeframe 1s–12M)"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#0E1015] border border-[#2b2b43] hover:border-[#26a69a] disabled:opacity-50 text-xs font-medium text-[#d1d4dc] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full disabled:opacity-50 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Save className="w-3.5 h-3.5 text-[#26a69a]" />
+                <Save className="w-3.5 h-3.5 text-[#9FB0C7]" />
                 <span className="hidden sm:inline">Save CSV</span>
               </button>
 
@@ -2489,14 +2530,14 @@ export default function App() {
                 onClick={() => setIgnoreDateRange((v) => !v)}
                 aria-pressed={ignoreDateRange}
                 title="Look in any time across the entire data file (bypass Start/End Date filter)"
-                className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   ignoreDateRange
-                    ? 'bg-[#0E1015] border-[#2962FF] text-white'
-                    : 'bg-[#0E1015] border-[#2b2b43] hover:border-[#758696] text-[#d1d4dc] hover:text-white'
+                    ? 'chrome-tab-active'
+                    : 'btn-chrome-secondary'
                 }`}
               >
                 <InfinityIcon
-                  className={`w-3.5 h-3.5 ${ignoreDateRange ? 'text-[#2962FF]' : 'text-[#758696]'}`}
+                  className={`w-3.5 h-3.5 ${ignoreDateRange ? 'text-[#06090F]' : 'text-[#A9B7CC]'}`}
                 />
                 <span>Any Time</span>
               </button>
@@ -2505,12 +2546,12 @@ export default function App() {
                 type="button"
                 onClick={() => setShowBoxesOverride(!effectiveShowBoxes)}
                 aria-pressed={effectiveShowBoxes}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E1015] border border-[#2b2b43] hover:border-[#758696] text-xs font-medium text-[#d1d4dc] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-chrome-secondary hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {effectiveShowBoxes ? (
-                  <Eye className="w-3.5 h-3.5 text-[#26a69a]" />
+                  <Eye className="w-3.5 h-3.5 text-[#7DD3FC]" />
                 ) : (
-                  <EyeOff className="w-3.5 h-3.5 text-[#758696]" />
+                  <EyeOff className="w-3.5 h-3.5 text-[#8696AD]" />
                 )}
                 <span>TP/SL Boxes</span>
               </button>
@@ -2519,7 +2560,7 @@ export default function App() {
                 type="button"
                 onClick={() => setPanelOpen((v) => !v)}
                 aria-label={panelOpen ? 'Collapse Strategy Panel' : 'Expand Strategy Panel'}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0E1015] border border-[#2b2b43] hover:border-[#758696] text-xs font-medium text-[#d1d4dc] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {panelOpen ? (
                   <PanelRightClose className="w-3.5 h-3.5" />
@@ -2531,9 +2572,22 @@ export default function App() {
 
               <button
                 type="button"
+                onClick={handleRunLiveModeBacktest}
+                disabled={isRunningBacktest || isParsingCsv || dataset.candles.length === 0}
+                data-testid="header-live-mode-btn"
+                title="Apply your pasted Pine strategy and launch causal Live Mode backtest from candle 1"
+                className="btn-chrome-secondary flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border-[#7DD3FC]/55 text-[#C2EBFF] disabled:opacity-50 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7DD3FC] shadow-[0_0_8px_#7DD3FC]" aria-hidden="true" />
+                <span className="hidden sm:inline">Live Mode</span>
+                <span className="sm:hidden">Live</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleRunBacktest}
                 disabled={isRunningBacktest || isParsingCsv}
-                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#2962FF] hover:bg-[#1e53e5] disabled:opacity-60 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-chrome-primary flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full disabled:opacity-60 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span className="hidden sm:inline">
@@ -2557,7 +2611,7 @@ export default function App() {
 
             {!isChartFullscreen && csvError && (
               <div
-                className="shrink-0 bg-[#131722] border border-[#ef5350]/70 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs text-[#ef5350]"
+                className="shrink-0 chrome-glass border-[#FB7185]/60 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs text-[#FB7185]"
                 role="alert"
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -2567,7 +2621,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setCsvError(null)}
-                  className="text-[11px] text-[#d1d4dc] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-[11px] text-[#A9B7CC] hover:text-[#F4F7FB] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -2576,14 +2630,14 @@ export default function App() {
 
             {!isChartFullscreen && pendingSavePrompt && !isParsingCsv && (
               <div
-                className="shrink-0 bg-[#131722] border border-[#26a69a]/60 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
+                className="shrink-0 chrome-glass border-[#7DD3FC]/45 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
                 role="status"
                 data-testid="save-uploaded-banner"
               >
-                <div className="flex items-center gap-2 text-[#d1d4dc] min-w-0">
-                  <Save className="w-4 h-4 text-[#26a69a] shrink-0" />
+                <div className="flex items-center gap-2 text-[#A9B7CC] min-w-0">
+                  <Save className="w-4 h-4 text-[#7DD3FC] shrink-0" />
                   <span className="truncate">
-                    Loaded <strong className="text-white">{dataset.name}</strong> (
+                    Loaded <strong className="text-[#F4F7FB]">{dataset.name}</strong> (
                     {dataset.candles.length.toLocaleString()} candles, detected {sourceTimeframe}).
                     Save it to your local library so you don&apos;t need to re-upload later?
                   </span>
@@ -2592,14 +2646,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSaveModalOpen(true)}
-                    className="px-3 py-1 rounded-md bg-[#26a69a] hover:bg-[#1f8e83] text-[#0E1015] text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                    className="btn-chrome-primary px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Set Timeframe & Save
                   </button>
                   <button
                     type="button"
                     onClick={() => setPendingSavePrompt(false)}
-                    className="text-[11px] text-[#758696] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                    className="text-[11px] text-[#8696AD] hover:text-[#F4F7FB] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Dismiss
                   </button>
@@ -2609,11 +2663,11 @@ export default function App() {
 
             {!isChartFullscreen && dateMismatch && !isRunningBacktest && (
               <div
-                className="shrink-0 bg-[#131722] border border-[#2962FF]/70 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
+                className="shrink-0 chrome-glass border-[#9FB0C7]/45 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs"
                 role="status"
               >
-                <div className="flex items-center gap-2 text-[#d1d4dc] min-w-0">
-                  <CalendarClock className="w-4 h-4 text-[#2962FF] shrink-0" />
+                <div className="flex items-center gap-2 text-[#A9B7CC] min-w-0">
+                  <CalendarClock className="w-4 h-4 text-[#E6ECF5] shrink-0" />
                   <span className="truncate">
                     0 bars fall inside the script&apos;s Start/End Date inputs. Fit the date range to
                     match your uploaded CSV ({new Date(dataset.startTime * 1000).toISOString().slice(0, 10)}{' '}
@@ -2623,7 +2677,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleFitDateRangeToCsv}
-                  className="px-3 py-1 rounded-md bg-[#2962FF] hover:bg-[#1e53e5] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-chrome-primary px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Fit Date Range to CSV
                 </button>
@@ -2710,6 +2764,7 @@ export default function App() {
               onResetOverrides={handleResetOverrides}
               onFitDateRangeToCsv={handleFitDateRangeToCsv}
               onRunBacktest={handleRunBacktest}
+              onRunLiveMode={handleRunLiveModeBacktest}
               onSelectPreset={handleSelectPreset}
               dataset={dataset}
               sourceTimeframe={sourceTimeframe}

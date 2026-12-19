@@ -18,6 +18,7 @@ import type { BacktestResult, Trade } from '../engine/types';
 import {
   buildFullReportJsonBlob,
   buildSessionStatsCsvBlob,
+  buildSummaryCsvBlob,
   buildTradesCsvBlob,
   sanitizeExportFilename,
   triggerBlobDownload,
@@ -82,6 +83,16 @@ export function AnalyticsDock({
     triggerBlobDownload(blob, sanitizeExportFilename(`${baseExportName}_Report`, 'json'));
   };
 
+  const handleExportSummaryCsv = () => {
+    const blob = buildSummaryCsvBlob(
+      result,
+      datasetName,
+      sourceTimeframe || activeTimeframe,
+      activeTimeframe || sourceTimeframe
+    );
+    triggerBlobDownload(blob, sanitizeExportFilename(`${baseExportName}_Summary`, 'csv'));
+  };
+
   useEffect(() => {
     const nextPages = Math.max(1, Math.ceil(trades.length / TRADE_PAGE_SIZE));
     setPage((prev) => (prev >= nextPages ? nextPages - 1 : prev));
@@ -108,7 +119,7 @@ export function AnalyticsDock({
     <>
       {isExpanded && (
         <div
-          className="fixed inset-0 z-30 bg-black/70 backdrop-blur-[1px]"
+          className="fixed inset-0 z-30 bg-[#04060B]/78 backdrop-blur-xs"
           onClick={() => setIsExpanded(false)}
           aria-hidden="true"
         />
@@ -116,14 +127,14 @@ export function AnalyticsDock({
       <section
         className={
           isExpanded
-            ? 'fixed inset-2 sm:inset-4 z-40 bg-[#131722] border border-[#2b2b43] rounded-xl flex flex-col overflow-hidden shadow-2xl'
-            : 'h-[235px] shrink-0 bg-[#131722] border border-[#2b2b43] rounded-xl flex flex-col overflow-hidden'
+            ? 'fixed inset-2 sm:inset-4 z-40 chrome-glass-strong rounded-xl flex flex-col overflow-hidden'
+            : 'h-[235px] shrink-0 chrome-glass rounded-xl flex flex-col overflow-hidden'
         }
         aria-label="Strategy Backtest Analytics"
         data-testid="analytics-dock"
       >
         {/* Tab Header */}
-        <div className="h-9 shrink-0 px-2 sm:px-3 border-b border-[#2b2b43] flex items-center justify-between gap-4">
+        <div className="h-9 shrink-0 px-2 sm:px-3 border-b border-[rgba(159,176,199,0.2)] bg-[#090E18]/60 flex items-center justify-between gap-4">
           <div
             className="flex items-center gap-1 overflow-x-auto"
             role="tablist"
@@ -136,8 +147,8 @@ export function AnalyticsDock({
               onClick={() => setActiveTab('trades')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'trades'
-                  ? 'bg-[#2962FF] text-white'
-                  : 'text-[#d1d4dc] hover:text-white hover:bg-[#0E1015]'
+                  ? 'chrome-tab-active'
+                  : 'text-[#A9B7CC] hover:text-[#F4F7FB] hover:bg-[rgba(43,70,112,0.34)]'
               }`}
             >
               <ListOrdered className="w-3.5 h-3.5" />
@@ -151,8 +162,8 @@ export function AnalyticsDock({
               onClick={() => setActiveTab('time')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'time'
-                  ? 'bg-[#2962FF] text-white'
-                  : 'text-[#d1d4dc] hover:text-white hover:bg-[#0E1015]'
+                  ? 'chrome-tab-active'
+                  : 'text-[#A9B7CC] hover:text-[#F4F7FB] hover:bg-[rgba(43,70,112,0.34)]'
               }`}
               data-testid="tab-time-analysis"
             >
@@ -167,8 +178,8 @@ export function AnalyticsDock({
               onClick={() => setActiveTab('equity')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'equity'
-                  ? 'bg-[#2962FF] text-white'
-                  : 'text-[#d1d4dc] hover:text-white hover:bg-[#0E1015]'
+                  ? 'chrome-tab-active'
+                  : 'text-[#A9B7CC] hover:text-[#F4F7FB] hover:bg-[rgba(43,70,112,0.34)]'
               }`}
             >
               <LineChart className="w-3.5 h-3.5" />
@@ -182,8 +193,8 @@ export function AnalyticsDock({
               onClick={() => setActiveTab('overview')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'overview'
-                  ? 'bg-[#2962FF] text-white'
-                  : 'text-[#d1d4dc] hover:text-white hover:bg-[#0E1015]'
+                  ? 'chrome-tab-active'
+                  : 'text-[#A9B7CC] hover:text-[#F4F7FB] hover:bg-[rgba(43,70,112,0.34)]'
               }`}
             >
               <BarChart2 className="w-3.5 h-3.5" />
@@ -192,23 +203,33 @@ export function AnalyticsDock({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#758696] font-mono-tabular whitespace-nowrap shrink-0">
+          <div className="flex items-center gap-2 text-[11px] text-[#A9B7CC] font-mono-tabular whitespace-nowrap shrink-0">
             <span className="hidden xl:inline">{result.strategyTitle}</span>
-            <span className="hidden xl:inline" aria-hidden="true">·</span>
+            <span className="hidden xl:inline text-[rgba(159,176,199,0.3)]" aria-hidden="true">·</span>
             <span className="hidden sm:inline">Initial {metrics.initialCapital.toFixed(0)}</span>
-            <span className="hidden sm:inline" aria-hidden="true">·</span>
-            <span className={`hidden sm:inline ${metrics.netProfit >= 0 ? 'text-[#26a69a]' : 'text-[#ef5350]'}`}>
+            <span className="hidden sm:inline text-[rgba(159,176,199,0.3)]" aria-hidden="true">·</span>
+            <span className={`hidden sm:inline font-semibold ${metrics.netProfit >= 0 ? 'text-[#7DD3FC]' : 'text-[#FB7185]'}`}>
               Final {metrics.finalEquity.toFixed(2)}
             </span>
-            <div className="flex items-center gap-1 pl-1 border-l border-[#2b2b43]">
+            <div className="flex items-center gap-1 pl-1.5 border-l border-[rgba(159,176,199,0.2)]">
+              <button
+                type="button"
+                onClick={handleExportSummaryCsv}
+                data-testid="export-summary-csv-btn"
+                title="Download Strategy Summary (incl. Winning/Losing Trades & Max Streaks) as CSV"
+                className="btn-chrome-secondary flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
+              >
+                <Download className="w-3 h-3 text-[#E6ECF5]" />
+                <span>Summary CSV</span>
+              </button>
               <button
                 type="button"
                 onClick={handleExportTradesCsv}
                 data-testid="export-trades-csv-btn"
                 title="Download full Trade Ledger as CSV"
-                className="flex items-center gap-1 px-2 py-0.5 rounded border border-[#2b2b43] bg-[#0E1015] text-[10px] text-[#d1d4dc] hover:text-white hover:border-[#26a69a] cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
               >
-                <Download className="w-3 h-3 text-[#26a69a]" />
+                <Download className="w-3 h-3 text-[#7DD3FC]" />
                 <span>Trades CSV</span>
               </button>
               <button
@@ -216,9 +237,9 @@ export function AnalyticsDock({
                 onClick={handleExportSessionCsv}
                 data-testid="export-session-csv-btn"
                 title="Download 30m & 1m Session Stats as CSV"
-                className="flex items-center gap-1 px-2 py-0.5 rounded border border-[#2b2b43] bg-[#0E1015] text-[10px] text-[#d1d4dc] hover:text-white hover:border-[#2962FF] cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
               >
-                <Download className="w-3 h-3 text-[#2962FF]" />
+                <Download className="w-3 h-3 text-[#E6ECF5]" />
                 <span>30m CSV</span>
               </button>
               <button
@@ -226,9 +247,9 @@ export function AnalyticsDock({
                 onClick={handleExportFullJson}
                 data-testid="export-report-json-btn"
                 title="Download complete strategy report (metrics, equity, session stats, all trades) as JSON"
-                className="hidden md:flex items-center gap-1 px-2 py-0.5 rounded border border-[#2b2b43] bg-[#0E1015] text-[10px] text-[#d1d4dc] hover:text-white hover:border-[#758696] cursor-pointer"
+                className="btn-chrome-secondary hidden md:flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
               >
-                <Download className="w-3 h-3" />
+                <Download className="w-3 h-3 text-[#9FB0C7]" />
                 <span>JSON</span>
               </button>
             </div>
@@ -237,7 +258,7 @@ export function AnalyticsDock({
               onClick={() => setIsExpanded((v) => !v)}
               aria-label={isExpanded ? 'Collapse analytics dock' : 'Expand analytics dock'}
               title={isExpanded ? 'Restore dock height (Esc)' : 'Expand analytics dock'}
-              className="p-1 rounded border border-[#2b2b43] bg-[#0E1015] text-[#d1d4dc] hover:text-white hover:border-[#2962FF] cursor-pointer"
+              className="btn-chrome-secondary p-1 rounded cursor-pointer"
             >
               {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
@@ -257,14 +278,14 @@ export function AnalyticsDock({
           {activeTab === 'trades' && (
             <div className="w-full h-full flex flex-col overflow-hidden">
               {trades.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center text-xs text-[#758696]">
+                <div className="flex-1 flex items-center justify-center text-xs text-[#A9B7CC]">
                   No trades executed under current date range and strategy parameters.
                 </div>
               ) : (
               <>
                 <div className="flex-1 min-h-0 overflow-auto">
                   <table className="w-full text-left border-collapse text-[11px] font-mono-tabular">
-                    <thead className="sticky top-0 bg-[#131722] border-b border-[#2b2b43] text-[10px] text-[#758696] z-10">
+                    <thead className="sticky top-0 bg-[#0D1422]/96 backdrop-blur-md border-b border-[rgba(159,176,199,0.2)] text-[10px] text-[#A9B7CC] z-10">
                       <tr>
                         <th className="py-2 px-3 font-medium">#</th>
                         <th className="py-2 px-2 font-medium">Side</th>
@@ -280,7 +301,7 @@ export function AnalyticsDock({
                         <th className="py-2 px-3 font-medium text-right">Reason</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#2b2b43]/60">
+                    <tbody className="divide-y divide-[rgba(159,176,199,0.11)]">
                       {visibleTrades.map((t) => {
                         const isWin = t.pnl >= 0;
                         const isLong = t.side === 'long';
@@ -288,14 +309,14 @@ export function AnalyticsDock({
                           <tr
                             key={t.id}
                             onClick={() => onSelectTrade(t)}
-                            className="h-9 hover:bg-[#0E1015]/80 transition-colors cursor-pointer"
+                            className="h-9 hover:bg-[rgba(159,176,199,0.10)] transition-colors cursor-pointer"
                             title="Click to zoom chart to this trade"
                           >
-                            <td className="px-3 text-[#758696]">{t.id}</td>
+                            <td className="px-3 text-[#8696AD]">{t.id}</td>
                             <td className="px-2">
                               <span
                                 className={`inline-flex items-center gap-0.5 font-medium ${
-                                  isLong ? 'text-[#26a69a]' : 'text-[#ef5350]'
+                                  isLong ? 'text-[#7DD3FC]' : 'text-[#FB7185]'
                                 }`}
                               >
                                 {isLong ? (
@@ -306,45 +327,45 @@ export function AnalyticsDock({
                                 {isLong ? 'Long' : 'Short'}
                               </span>
                             </td>
-                            <td className="px-2 text-[#d1d4dc] whitespace-nowrap">
+                            <td className="px-2 text-[#DCE4F0] whitespace-nowrap">
                               {formatShortUtc(t.entryTime)}
                             </td>
-                            <td className="px-2 text-[#d1d4dc] whitespace-nowrap">
+                            <td className="px-2 text-[#DCE4F0] whitespace-nowrap">
                               {formatShortUtc(t.exitTime)}
                             </td>
-                            <td className="px-2 text-right text-[#d1d4dc]">
+                            <td className="px-2 text-right text-[#DCE4F0]">
                               {t.entryPrice.toFixed(precision)}
                             </td>
-                            <td className="px-2 text-right text-[#d1d4dc]">
+                            <td className="px-2 text-right text-[#DCE4F0]">
                               {t.exitPrice.toFixed(precision)}
                             </td>
-                            <td className="px-2 text-right text-[#ef5350]">
+                            <td className="px-2 text-right text-[#FB7185]">
                               {t.slPrice.toFixed(precision)}
                             </td>
-                            <td className="px-2 text-right text-[#26a69a]">
+                            <td className="px-2 text-right text-[#7DD3FC]">
                               {t.tpPrice.toFixed(precision)}
                             </td>
-                            <td className="px-2 text-right text-[#758696]">
+                            <td className="px-2 text-right text-[#A9B7CC]">
                               {t.qty.toFixed(2)}
                             </td>
                             <td
                               className={`px-2 text-right font-medium ${
-                                isWin ? 'text-[#26a69a]' : 'text-[#ef5350]'
+                                isWin ? 'text-[#7DD3FC]' : 'text-[#FB7185]'
                               }`}
                             >
                               {isWin ? '+' : ''}
                               {t.pnl.toFixed(2)}
                             </td>
-                            <td className="px-2 text-right text-white">
+                            <td className="px-2 text-right text-[#F4F7FB]">
                               {t.cumulativeEquity.toFixed(2)}
                             </td>
                             <td
                               className={`px-3 text-right whitespace-nowrap ${
                                 t.exitReason === 'TP Hit'
-                                  ? 'text-[#26a69a]'
+                                  ? 'text-[#7DD3FC]'
                                   : t.exitReason === 'SL Hit'
-                                    ? 'text-[#ef5350]'
-                                    : 'text-[#758696]'
+                                    ? 'text-[#FB7185]'
+                                    : 'text-[#A9B7CC]'
                               }`}
                             >
                               {t.exitReason}
@@ -358,10 +379,10 @@ export function AnalyticsDock({
 
                 {trades.length > TRADE_PAGE_SIZE && (
                   <div
-                    className="h-8 shrink-0 px-3 border-t border-[#2b2b43] bg-[#0E1015]/80 flex items-center justify-between gap-3 text-[11px] font-mono-tabular"
+                    className="h-8 shrink-0 px-3 border-t border-[rgba(159,176,199,0.16)] bg-[#090E18]/78 flex items-center justify-between gap-3 text-[11px] font-mono-tabular"
                     data-testid="trade-ledger-pagination"
                   >
-                    <span className="text-[#758696] whitespace-nowrap">
+                    <span className="text-[#A9B7CC] whitespace-nowrap">
                       Showing {(startIdx + 1).toLocaleString()}–{endIdx.toLocaleString()} of{' '}
                       {trades.length.toLocaleString()} trades
                     </span>
@@ -371,7 +392,7 @@ export function AnalyticsDock({
                         onClick={() => setPage(0)}
                         disabled={safePage === 0}
                         aria-label="First trade page"
-                        className="p-1 rounded border border-[#2b2b43] bg-[#131722] text-[#d1d4dc] hover:text-white hover:border-[#758696] disabled:opacity-40 cursor-pointer"
+                        className="btn-chrome-secondary p-1 rounded disabled:opacity-40 cursor-pointer"
                       >
                         <ChevronsLeft className="w-3.5 h-3.5" />
                       </button>
@@ -380,11 +401,11 @@ export function AnalyticsDock({
                         onClick={() => setPage((p) => Math.max(0, p - 1))}
                         disabled={safePage === 0}
                         aria-label="Previous trade page"
-                        className="p-1 rounded border border-[#2b2b43] bg-[#131722] text-[#d1d4dc] hover:text-white hover:border-[#758696] disabled:opacity-40 cursor-pointer"
+                        className="btn-chrome-secondary p-1 rounded disabled:opacity-40 cursor-pointer"
                       >
                         <ChevronLeft className="w-3.5 h-3.5" />
                       </button>
-                      <span className="px-2 text-[#d1d4dc] whitespace-nowrap">
+                      <span className="px-2 text-[#F4F7FB] whitespace-nowrap">
                         Page {(safePage + 1).toLocaleString()} / {totalPages.toLocaleString()}
                       </span>
                       <button
@@ -392,7 +413,7 @@ export function AnalyticsDock({
                         onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                         disabled={safePage >= totalPages - 1}
                         aria-label="Next trade page"
-                        className="p-1 rounded border border-[#2b2b43] bg-[#131722] text-[#d1d4dc] hover:text-white hover:border-[#758696] disabled:opacity-40 cursor-pointer"
+                        className="btn-chrome-secondary p-1 rounded disabled:opacity-40 cursor-pointer"
                       >
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -401,7 +422,7 @@ export function AnalyticsDock({
                         onClick={() => setPage(totalPages - 1)}
                         disabled={safePage >= totalPages - 1}
                         aria-label="Last trade page"
-                        className="p-1 rounded border border-[#2b2b43] bg-[#131722] text-[#d1d4dc] hover:text-white hover:border-[#758696] disabled:opacity-40 cursor-pointer"
+                        className="btn-chrome-secondary p-1 rounded disabled:opacity-40 cursor-pointer"
                       >
                         <ChevronsRight className="w-3.5 h-3.5" />
                       </button>
@@ -422,58 +443,58 @@ export function AnalyticsDock({
 
         {activeTab === 'overview' && (
           <div className="h-full overflow-auto p-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div className="border border-[#2b2b43] rounded-lg p-3 bg-[#0E1015]/50">
-              <div className="text-[11px] font-semibold text-white mb-2">
+            <div className="chrome-surface-inset rounded-xl p-3">
+              <div className="text-[11px] font-semibold text-[#F4F7FB] mb-2">
                 Returns & Profitability
               </div>
               <dl className="space-y-1.5 font-mono-tabular text-[11px]">
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Initial Capital</dt>
-                  <dd className="text-[#d1d4dc]">{metrics.initialCapital.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Initial Capital</dt>
+                  <dd className="text-[#DCE4F0]">{metrics.initialCapital.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Final Equity</dt>
-                  <dd className="text-white font-semibold">{metrics.finalEquity.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Final Equity</dt>
+                  <dd className="text-[#F4F7FB] font-semibold chrome-metric-glow">{metrics.finalEquity.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Gross Profit</dt>
-                  <dd className="text-[#26a69a]">+{metrics.grossProfit.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Gross Profit</dt>
+                  <dd className="text-[#7DD3FC]">+{metrics.grossProfit.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Gross Loss</dt>
-                  <dd className="text-[#ef5350]">-{metrics.grossLoss.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Gross Loss</dt>
+                  <dd className="text-[#FB7185]">-{metrics.grossLoss.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Commission Paid</dt>
-                  <dd className="text-[#d1d4dc]">{metrics.totalCommission.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Commission Paid</dt>
+                  <dd className="text-[#DCE4F0]">{metrics.totalCommission.toFixed(2)}</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="border border-[#2b2b43] rounded-lg p-3 bg-[#0E1015]/50">
-              <div className="text-[11px] font-semibold text-white mb-2">
+            <div className="chrome-surface-inset rounded-xl p-3">
+              <div className="text-[11px] font-semibold text-[#F4F7FB] mb-2">
                 Risk & Drawdown
               </div>
               <dl className="space-y-1.5 font-mono-tabular text-[11px]">
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Max Drawdown ($)</dt>
-                  <dd className="text-[#ef5350]">-{metrics.maxDrawdownAmount.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Max Drawdown ($)</dt>
+                  <dd className="text-[#9FB0C7]">-{metrics.maxDrawdownAmount.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Max Drawdown (%)</dt>
-                  <dd className="text-[#ef5350]">-{metrics.maxDrawdownPercent.toFixed(2)}%</dd>
+                  <dt className="text-[#A9B7CC]">Max Drawdown (%)</dt>
+                  <dd className="text-[#9FB0C7]">-{metrics.maxDrawdownPercent.toFixed(2)}%</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Sharpe Ratio</dt>
-                  <dd className="text-[#d1d4dc]">{metrics.sharpeRatio.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Sharpe Ratio</dt>
+                  <dd className="text-[#DCE4F0]">{metrics.sharpeRatio.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Sortino Ratio</dt>
-                  <dd className="text-[#d1d4dc]">{metrics.sortinoRatio.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Sortino Ratio</dt>
+                  <dd className="text-[#DCE4F0]">{metrics.sortinoRatio.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Expectancy / Trade</dt>
-                  <dd className={metrics.expectancy >= 0 ? 'text-[#26a69a]' : 'text-[#ef5350]'}>
+                  <dt className="text-[#A9B7CC]">Expectancy / Trade</dt>
+                  <dd className={metrics.expectancy >= 0 ? 'text-[#7DD3FC]' : 'text-[#FB7185]'}>
                     {metrics.expectancy >= 0 ? '+' : ''}
                     {metrics.expectancy.toFixed(2)}
                   </dd>
@@ -481,31 +502,59 @@ export function AnalyticsDock({
               </dl>
             </div>
 
-            <div className="border border-[#2b2b43] rounded-lg p-3 bg-[#0E1015]/50">
-              <div className="text-[11px] font-semibold text-white mb-2">
-                Trade Distribution
+            <div className="chrome-surface-inset rounded-xl p-3">
+              <div className="text-[11px] font-semibold text-[#F4F7FB] mb-2">
+                Wins, Losses, Buy / Sell &amp; Streaks
               </div>
               <dl className="space-y-1.5 font-mono-tabular text-[11px]">
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Average Win</dt>
-                  <dd className="text-[#26a69a]">+{metrics.avgWin.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Winning / Losing</dt>
+                  <dd className="font-semibold">
+                    <span className="text-[#7DD3FC]" data-testid="summary-winning-trades">
+                      {metrics.winningTrades.toLocaleString()}W
+                    </span>
+                    <span className="text-[#8696AD]"> / </span>
+                    <span className="text-[#FB7185]" data-testid="summary-losing-trades">
+                      {metrics.losingTrades.toLocaleString()}L
+                    </span>
+                  </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Average Loss</dt>
-                  <dd className="text-[#ef5350]">{metrics.avgLoss.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Buy (Long) Trades</dt>
+                  <dd className="font-semibold" data-testid="summary-long-trades">
+                    <span className="text-[#7DD3FC]">{metrics.longTrades.toLocaleString()}</span>
+                    <span className="text-[#8696AD] font-normal">
+                      {' '}({metrics.longWinningTrades}W/{metrics.longLosingTrades}L · {metrics.longWinRate.toFixed(1)}%)
+                    </span>
+                  </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Largest Win</dt>
-                  <dd className="text-[#26a69a]">+{metrics.largestWin.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Sell (Short) Trades</dt>
+                  <dd className="font-semibold" data-testid="summary-short-trades">
+                    <span className="text-[#FB7185]">{metrics.shortTrades.toLocaleString()}</span>
+                    <span className="text-[#8696AD] font-normal">
+                      {' '}({metrics.shortWinningTrades}W/{metrics.shortLosingTrades}L · {metrics.shortWinRate.toFixed(1)}%)
+                    </span>
+                  </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Largest Loss</dt>
-                  <dd className="text-[#ef5350]">{metrics.largestLoss.toFixed(2)}</dd>
+                  <dt className="text-[#A9B7CC]">Max Win / Loss Streak</dt>
+                  <dd className="font-semibold">
+                    <span className="text-[#7DD3FC]" data-testid="summary-max-win-streak">
+                      {metrics.maxConsecutiveWins.toLocaleString()}W
+                    </span>
+                    <span className="text-[#8696AD]"> · </span>
+                    <span className="text-[#FB7185]" data-testid="summary-max-loss-streak">
+                      {metrics.maxConsecutiveLosses.toLocaleString()}L
+                    </span>
+                  </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-[#758696]">Max Streak (W / L)</dt>
-                  <dd className="text-[#d1d4dc]">
-                    {metrics.maxConsecutiveWins} / {metrics.maxConsecutiveLosses}
+                  <dt className="text-[#A9B7CC]">Avg Win / Loss</dt>
+                  <dd className="text-[#DCE4F0]">
+                    <span className="text-[#7DD3FC]">+{metrics.avgWin.toFixed(2)}</span>
+                    <span className="text-[#8696AD]"> / </span>
+                    <span className="text-[#FB7185]">{metrics.avgLoss.toFixed(2)}</span>
                   </dd>
                 </div>
               </dl>

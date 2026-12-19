@@ -57,6 +57,7 @@ import { runChunkedStreamingBacktest } from './streamingBacktest';
 import {
   buildFullReportJsonBlob,
   buildSessionStatsCsvBlob,
+  buildSummaryCsvBlob,
   buildTradesCsvBlob,
   sanitizeExportFilename,
 } from './exportBacktest';
@@ -2126,3 +2127,278 @@ plot(barCounter, title = "Bars")
   assert.equal(sanitizeExportFilename('USDJPY (1s).csv', 'csv'), 'USDJPY_1s.csv');
 });
 
+test('arbitrary pasted TradingView Pine strategies compute exact win/loss counts, max win/loss streaks, streaming parity, and summary CSV export', async () => {
+  const startUnix = Math.floor(Date.UTC(2025, 6, 1, 0, 0, 0) / 1000);
+  const candles = [];
+  const csvLines = ['Time (UTC),Open,High,Low,Close,Volume'];
+  // Construct 6 deterministic trades: W, W, W, L, L, W => maxWinStreak = 3, maxLossStreak = 2, wins = 4, losses = 2
+  const outcomes: Array<'W' | 'L'> = ['W', 'W', 'W', 'L', 'L', 'W'];
+  for (let i = 0; i < 60; i++) {
+    const slot = Math.floor(i / 10);
+    const local = i % 10;
+    const outcome = outcomes[slot];
+    const open = 100;
+    const close = 100;
+    let high = 100.1;
+    let low = 99.9;
+    // Entry happens on local === 1 (from signal at local === 0). Trigger exit on local === 3.
+    if (local === 3) {
+      if (outcome === 'W') high = 102.0;
+      else low = 98.0;
+    }
+    const ts = startUnix + i * 60;
+    candles.push({ time: ts, open, high, low, close, volume: 10 });
+    const d = new Date(ts * 1000);
+    const dt = `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(
+      d.getUTCDate()
+    ).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(
+      d.getUTCMinutes()
+    ).padStart(2, '0')}:00`;
+    csvLines.push(`${dt},${open},${high},${low},${close},10`);
+  }
+
+  const ds = {
+    name: 'StreakTest_1m.csv',
+    candles,
+    mintick: 0.01,
+    precision: 2,
+    startTime: candles[0].time,
+    endTime: candles[candles.length - 1].time,
+    timeframeLabel: '1m',
+  };
+
+  // Arbitrary TradingView-style Pine v6 strategy with percent_of_equity, tuple indicators, plotshape, alertcondition
+  const tvStrategy = `//@version=6
+strategy("TV Copy-Paste Streak Test", overlay=true, initial_capital=10000, default_qty_type=strategy.percent_of_equity, default_qty_value=10, commission_value=0)
+[macdLine, sigLine, histLine] = ta.macd(close, 12, 26, 9)
+[bbMid, bbUp, bbLo] = ta.bb(close, 20, 2)
+[stVal, stDir] = ta.supertrend(3.0, 10)
+plot(stVal, "Supertrend", color.blue)
+plotshape(bar_index % 10 == 0, title="Signal", color=color.green)
+alertcondition(bar_index % 10 == 0, title="Entry Alert", message="Enter")
+if bar_index % 10 == 0 and strategy.position_size == 0
+    strategy.entry("L", strategy.long)
+    strategy.exit("XL", "L", stop=98.5, limit=101.5)
+if bar_index == 59
+    strategy.close_all()
+`;
+
+  const fullRes = runPineBacktest(ds, tvStrategy, { ignoreDateRange: true });
+  assert.equal(
+    fullRes.diagnostics.filter((d) => d.severity === 'error').length,
+    0,
+    `Unexpected Pine errors: ${JSON.stringify(fullRes.diagnostics)}`
+  );
+  assert.equal(fullRes.metrics.closedTrades, 6);
+  assert.equal(fullRes.metrics.winningTrades, 4);
+  assert.equal(fullRes.metrics.losingTrades, 2);
+  assert.equal(fullRes.metrics.maxConsecutiveWins, 3);
+  assert.equal(fullRes.metrics.maxConsecutiveLosses, 2);
+
+  // Verify streaming chunked backtest produces identical progress & final streak metrics
+  const blob = new Blob([csvLines.join('\n')], { type: 'text/csv' });
+  let lastProgress: {
+    winningTrades: number;
+    losingTrades: number;
+    maxConsecutiveWins: number;
+    maxConsecutiveLosses: number;
+  } | null = null;
+  const streamed = await runChunkedStreamingBacktest(
+    blob,
+    {
+      sourceTimeframe: '1m',
+      targetTimeframe: '1m',
+      pineCode: tvStrategy,
+      ignoreDateRange: true,
+      targetBarsPerChunk: 15,
+    },
+    (p) => {
+      lastProgress = {
+        winningTrades: p.winningTrades,
+        losingTrades: p.losingTrades,
+        maxConsecutiveWins: p.maxConsecutiveWins,
+        maxConsecutiveLosses: p.maxConsecutiveLosses,
+      };
+    },
+    'StreakTest_1m.csv'
+  );
+  assert.equal(streamed.error, null);
+  assert.ok(streamed.result);
+  assert.equal(streamed.result.metrics.winningTrades, 4);
+  assert.equal(streamed.result.metrics.losingTrades, 2);
+  assert.equal(streamed.result.metrics.maxConsecutiveWins, 3);
+  assert.equal(streamed.result.metrics.maxConsecutiveLosses, 2);
+  assert.deepEqual(lastProgress, {
+    winningTrades: 4,
+    losingTrades: 2,
+    maxConsecutiveWins: 3,
+    maxConsecutiveLosses: 2,
+  });
+
+  // Verify exports contain all 4 metrics
+  const summaryCsv = await buildSummaryCsvBlob(streamed.result, 'StreakTest_1m.csv', '1m', '1m').text();
+  assert.ok(summaryCsv.includes('Winning Trades,4'));
+  assert.ok(summaryCsv.includes('Losing Trades,2'));
+  assert.ok(summaryCsv.includes('Max Winning Streak,3'));
+  assert.ok(summaryCsv.includes('Max Losing Streak,2'));
+
+  const sessionCsv = await buildSessionStatsCsvBlob(streamed.result).text();
+  assert.ok(
+    sessionCsv.includes(
+      'Total Winning Trades,Total Losing Trades,Max Winning Streak,Max Losing Streak,Total Buy (Long) Trades,Total Sell (Short) Trades,Buy Winning Trades,Buy Losing Trades,Buy Win Rate %,Sell Winning Trades,Sell Losing Trades,Sell Win Rate %'
+    )
+  );
+  assert.ok(sessionCsv.includes(',4,2,3,2,6,0,4,2,66.67,0,0,0.00\n'));
+});
+
+test('Buy/Sell trade counts & win rates match across full backtest, Live Mode projection, chunked streaming, and pasted Pine v5/v6 syntax', async () => {
+  const startUnix = Math.floor(Date.UTC(2025, 0, 10, 10, 0, 0) / 1000);
+  const candles: Array<{
+    time: number;
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    volume: number;
+  }> = [];
+  const csvLines = ['Time (UTC),Open,High,Low,Close,Volume'];
+
+  // 4 trades:
+  // bar 0: Buy @ 100 -> bar 2 TP @ 102 (WIN)
+  // bar 4: Sell @ 100 -> bar 6 TP @ 98 (WIN)
+  // bar 8: Buy @ 100 -> bar 10 SL @ 98 (LOSS)
+  // bar 12: Sell @ 100 -> bar 14 SL @ 102 (LOSS)
+  for (let i = 0; i < 16; i++) {
+    let high = 100.5;
+    let low = 99.5;
+    if (i === 2 || i === 14) high = 102.5;
+    if (i === 6 || i === 10) low = 97.5;
+    const t = startUnix + i * 60;
+    candles.push({ time: t, open: 100, high, low, close: 100, volume: 5 });
+    const d = new Date(t * 1000);
+    const ts = `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(
+      d.getUTCDate()
+    ).padStart(2, '0')} ${String(d.getUTCHours()).padStart(2, '0')}:${String(
+      d.getUTCMinutes()
+    ).padStart(2, '0')}:00`;
+    csvLines.push(`${ts},100.00,${high.toFixed(2)},${low.toFixed(2)},100.00,5`);
+  }
+
+  const ds = {
+    name: 'BuySellTest_1m.csv',
+    candles,
+    mintick: 0.01,
+    precision: 2,
+    startTime: candles[0].time,
+    endTime: candles[candles.length - 1].time,
+    timeframeLabel: '1m',
+  };
+
+  // Uses when=, from_entry=, default_qty_type=strategy.fixed, strategy.close(id=)
+  const pine = `//@version=5
+strategy("Buy Sell Arbitrary Test", overlay=true, initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=5, commission_value=0)
+buySig = bar_index == 0 or bar_index == 8
+sellSig = bar_index == 4 or bar_index == 12
+strategy.entry("MyLong", strategy.long, when=buySig)
+strategy.exit("ExitLong", from_entry="MyLong", limit=102.0, stop=98.0, when=buySig)
+strategy.entry("MyShort", strategy.short, qty_percent=10, when=sellSig)
+strategy.exit("ExitShort", from_entry="MyShort", limit=98.0, stop=102.0, when=sellSig)
+strategy.close("MyLong", when=bar_index == 15)
+`;
+
+  const fullRes = runPineBacktest(ds, pine, { ignoreDateRange: true });
+  assert.equal(
+    fullRes.diagnostics.filter((d) => d.severity === 'error').length,
+    0,
+    `Unexpected errors: ${JSON.stringify(fullRes.diagnostics)}`
+  );
+  assert.equal(fullRes.metrics.totalTrades, 4);
+  assert.equal(fullRes.metrics.closedTrades, 4);
+  assert.equal(fullRes.metrics.longTrades, 2);
+  assert.equal(fullRes.metrics.shortTrades, 2);
+  assert.equal(fullRes.metrics.longWinningTrades, 1);
+  assert.equal(fullRes.metrics.longLosingTrades, 1);
+  assert.equal(fullRes.metrics.shortWinningTrades, 1);
+  assert.equal(fullRes.metrics.shortLosingTrades, 1);
+  assert.equal(fullRes.metrics.longWinRate, 50);
+  assert.equal(fullRes.metrics.shortWinRate, 50);
+  // First Buy used default_qty_type=strategy.fixed, default_qty_value=5
+  assert.equal(fullRes.trades[0].qty, 5);
+  // First Sell used qty_percent=10 of ~10010 / 100
+  assert.ok(fullRes.trades[1].qty > 9 && fullRes.trades[1].qty < 11);
+
+  // Live Mode projection at bar 7: 1 Buy win + 1 Sell win closed
+  const liveSnap = projectCausalBacktestAtCutoff(
+    fullRes,
+    candles,
+    startUnix + 7 * 60,
+    100,
+    { visibleBarCount: 8 }
+  );
+  assert.equal(liveSnap.metrics.longTrades, 1);
+  assert.equal(liveSnap.metrics.shortTrades, 1);
+  assert.equal(liveSnap.metrics.longWinningTrades, 1);
+  assert.equal(liveSnap.metrics.longLosingTrades, 0);
+  assert.equal(liveSnap.metrics.shortWinningTrades, 1);
+  assert.equal(liveSnap.metrics.shortLosingTrades, 0);
+  assert.equal(liveSnap.metrics.longWinRate, 100);
+  assert.equal(liveSnap.metrics.shortWinRate, 100);
+
+  // Full-file chunked Live Mode streaming
+  const blob = new Blob([csvLines.join('\n')], { type: 'text/csv' });
+  let sawLiveFlag = false;
+  let finalProg: { longTrades: number; shortTrades: number; longWinRate: number; shortWinRate: number } | null = null;
+  const streamed = await runChunkedStreamingBacktest(
+    blob,
+    {
+      sourceTimeframe: '1m',
+      targetTimeframe: '1m',
+      pineCode: pine,
+      ignoreDateRange: true,
+      targetBarsPerChunk: 5,
+    },
+    (p) => {
+      if (p.liveMode) sawLiveFlag = true;
+      finalProg = {
+        longTrades: p.longTrades,
+        shortTrades: p.shortTrades,
+        longWinRate: p.longWinRate,
+        shortWinRate: p.shortWinRate,
+      };
+    },
+    'BuySellTest_1m.csv'
+  );
+  assert.equal(streamed.error, null);
+  assert.ok(streamed.result);
+  assert.equal(sawLiveFlag, true);
+  assert.deepEqual(finalProg, {
+    longTrades: 2,
+    shortTrades: 2,
+    longWinRate: 50,
+    shortWinRate: 50,
+  });
+  assert.equal(streamed.result.metrics.longTrades, 2);
+  assert.equal(streamed.result.metrics.shortTrades, 2);
+  assert.equal(streamed.result.metrics.longWinRate, 50);
+  assert.equal(streamed.result.metrics.shortWinRate, 50);
+
+  // Verify Summary CSV export includes Buy/Sell counts & win rates
+  const summaryCsv = await buildSummaryCsvBlob(streamed.result, 'BuySellTest_1m.csv', '1m', '1m').text();
+  assert.ok(summaryCsv.includes('Buy (Long) Trades,2'));
+  assert.ok(summaryCsv.includes('Buy Winning Trades,1'));
+  assert.ok(summaryCsv.includes('Buy Losing Trades,1'));
+  assert.ok(summaryCsv.includes('Buy Win Rate %,50.0000'));
+  assert.ok(summaryCsv.includes('Sell (Short) Trades,2'));
+  assert.ok(summaryCsv.includes('Sell Winning Trades,1'));
+  assert.ok(summaryCsv.includes('Sell Losing Trades,1'));
+  assert.ok(summaryCsv.includes('Sell Win Rate %,50.0000'));
+
+  // Verify per-minute timeAnalysis rows also expose exact longWinRate/shortWinRate
+  const buyMinute = streamed.result.timeAnalysis.buckets
+    .flatMap((b) => b.minutes)
+    .find((m) => m.label === '10:00');
+  assert.ok(buyMinute);
+  assert.equal(buyMinute.longTrades, 1);
+  assert.equal(buyMinute.shortTrades, 0);
+  assert.equal(buyMinute.longWinRate, 100);
+});

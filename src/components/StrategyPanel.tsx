@@ -54,6 +54,7 @@ interface StrategyPanelProps {
   onResetOverrides: () => void;
   onFitDateRangeToCsv: () => void;
   onRunBacktest: () => void;
+  onRunLiveMode?: () => void;
   onSelectPreset: (code: string) => void;
   dataset: ParsedDataset;
   sourceTimeframe: TimeframeId;
@@ -122,6 +123,7 @@ export function StrategyPanel({
   onResetOverrides,
   onFitDateRangeToCsv,
   onRunBacktest,
+  onRunLiveMode,
   onSelectPreset,
   dataset,
   sourceTimeframe,
@@ -194,21 +196,21 @@ export function StrategyPanel({
 
   return (
     <aside
-      className="w-full h-[500px] lg:h-auto lg:w-[390px] xl:w-[420px] shrink-0 bg-[#131722] border border-[#2b2b43] rounded-xl flex flex-col overflow-hidden"
+      className="w-full h-[500px] lg:h-auto lg:w-[390px] xl:w-[420px] shrink-0 chrome-glass rounded-xl flex flex-col overflow-hidden"
       aria-label="Strategy and Data Workspace"
       data-testid="strategy-panel"
     >
       {/* Tabs Header */}
-      <div className="h-10 shrink-0 px-2 border-b border-[#2b2b43] flex items-center gap-1" role="tablist">
+      <div className="h-10 shrink-0 px-2 border-b border-[#9FB0C7]/18 bg-[#090E18]/60 flex items-center gap-1" role="tablist">
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'pine'}
           onClick={() => onTabChange('pine')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'pine'
-              ? 'bg-[#2962FF] text-white'
-              : 'text-[#d1d4dc] hover:text-white hover:bg-[#0E1015]'
+              ? 'chrome-tab-active'
+              : 'text-[#A9B7CC] hover:text-[#F4F7FB] hover:bg-[#2B4670]/34'
           }`}
         >
           <Code2 className="w-3.5 h-3.5" />
@@ -220,10 +222,10 @@ export function StrategyPanel({
           role="tab"
           aria-selected={activeTab === 'inputs'}
           onClick={() => onTabChange('inputs')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'inputs'
-              ? 'bg-[#2962FF] text-white'
-              : 'text-[#d1d4dc] hover:text-white hover:bg-[#0E1015]'
+              ? 'chrome-tab-active'
+              : 'text-[#A9B7CC] hover:text-[#F4F7FB] hover:bg-[#2B4670]/34'
           }`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -235,10 +237,10 @@ export function StrategyPanel({
           role="tab"
           aria-selected={activeTab === 'data'}
           onClick={() => onTabChange('data')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             activeTab === 'data'
-              ? 'bg-[#2962FF] text-white'
-              : 'text-[#d1d4dc] hover:text-white hover:bg-[#0E1015]'
+              ? 'chrome-tab-active'
+              : 'text-[#A9B7CC] hover:text-[#F4F7FB] hover:bg-[#2B4670]/34'
           }`}
         >
           <Database className="w-3.5 h-3.5" />
@@ -251,7 +253,7 @@ export function StrategyPanel({
         {activeTab === 'pine' && (
           <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="preset-select" className="text-[11px] font-medium text-[#758696] whitespace-nowrap">
+              <label htmlFor="preset-select" className="text-[11px] font-medium text-[#8696AD] whitespace-nowrap">
                 Strategy Preset
               </label>
               <select
@@ -261,7 +263,7 @@ export function StrategyPanel({
                   if (found) onSelectPreset(found.code);
                 }}
                 defaultValue="user-template"
-                className="flex-1 bg-[#0E1015] border border-[#2b2b43] rounded-md px-2 py-1 text-xs text-[#d1d4dc] focus:outline-none focus:border-[#2962FF]"
+                className="flex-1 chrome-surface-inset rounded-md px-2 py-1 text-xs text-[#DCE4F0] focus:outline-none focus:border-[#E6ECF5]"
               >
                 {STRATEGY_PRESETS.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -272,26 +274,36 @@ export function StrategyPanel({
             </div>
 
             <div className="flex-1 min-h-0 flex flex-col">
-              <div className="flex items-center justify-between mb-1">
-                <label htmlFor="pine-editor" className="text-[11px] font-medium text-[#758696]">
-                  Pine Script v5 Strategy / Indicator
+              <div className="flex items-center justify-between mb-1 gap-2">
+                <label htmlFor="pine-editor" className="text-[11px] font-medium text-[#8696AD]">
+                  Paste Any TradingView Strategy (Pine v5 / v6)
                 </label>
-                <span className="text-[10px] text-[#758696] font-mono-tabular">
-                  {pineCode.split('\n').length} lines
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onPineCodeChange('//@version=5\nstrategy("My Custom Strategy", overlay=true, initial_capital=10000, default_qty_type=strategy.percent_of_equity, default_qty_value=10)\n\n// Paste your TradingView strategy code here\n')}
+                    className="text-[10px] text-[#E6ECF5] hover:text-[#E6ECF5] hover:underline cursor-pointer"
+                    data-testid="pine-clear-paste-btn"
+                  >
+                    Clear / Paste New
+                  </button>
+                  <span className="text-[10px] text-[#8696AD] font-mono-tabular">
+                    {pineCode.split('\n').length} lines
+                  </span>
+                </div>
               </div>
               <textarea
                 id="pine-editor"
                 value={pineCode}
                 onChange={(e) => onPineCodeChange(e.target.value)}
                 spellCheck={false}
-                placeholder="Paste your //@version=5 Pine Script strategy or indicator here..."
-                className="flex-1 w-full resize-none rounded-lg bg-[#0E1015] border border-[#2b2b43] p-2.5 font-mono text-[11px] leading-relaxed text-[#d1d4dc] focus:outline-none focus:border-[#2962FF]"
+                placeholder="Copy & paste any TradingView //@version=5 or //@version=6 Pine Script strategy or indicator here..."
+                className="flex-1 w-full resize-none rounded-lg chrome-surface-inset p-2.5 font-mono text-[11px] leading-relaxed text-[#DCE4F0] placeholder:text-[#8091A8] focus:outline-none focus:border-[#E6ECF5]"
               />
             </div>
 
             {diagnostics.length > 0 && (
-              <div className="max-h-20 overflow-auto rounded-lg border border-[#ef5350]/50 bg-[#ef5350]/10 p-2 text-[11px] text-[#ef5350] space-y-1">
+              <div className="max-h-20 overflow-auto rounded-lg border border-[#FB7185]/45 bg-[#FB7185]/10 p-2 text-[11px] text-[#FB7185] space-y-1">
                 {diagnostics.map((d, idx) => (
                   <div key={idx} className="flex items-start gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -303,22 +315,37 @@ export function StrategyPanel({
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={onRunBacktest}
-              disabled={isRunningBacktest || isParsingCsv}
-              className="w-full py-2 px-4 rounded-lg bg-[#2962FF] hover:bg-[#1e53e5] disabled:opacity-60 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>{isRunningBacktest ? 'Running Backtest...' : 'Compile & Run Backtest'}</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onRunBacktest}
+                disabled={isRunningBacktest || isParsingCsv}
+                className="btn-chrome-primary flex-1 py-2 px-3 rounded-lg disabled:opacity-60 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>{isRunningBacktest ? 'Running...' : 'Compile & Run'}</span>
+              </button>
+              {onRunLiveMode && (
+                <button
+                  type="button"
+                  onClick={onRunLiveMode}
+                  disabled={isRunningBacktest || isParsingCsv || dataset.candles.length === 0}
+                  data-testid="panel-live-mode-btn"
+                  title="Compile pasted strategy and run causal Live Mode backtest from candle 1"
+                  className="btn-chrome-secondary py-2 px-3 rounded-lg border-[#7DD3FC]/55 text-[#7DD3FC] disabled:opacity-50 text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#7DD3FC] shadow-[0_0_8px_#7DD3FC]" aria-hidden="true" />
+                  <span>Live Mode</span>
+                </button>
+              )}
+            </div>
           </div>
         )}
 
         {activeTab === 'inputs' && (
           <div className="flex-1 min-h-0 flex flex-col">
-            <div className="px-3 py-2 border-b border-[#2b2b43] flex items-center justify-between gap-2 shrink-0">
-              <span className="text-[11px] text-[#758696]">
+            <div className="px-3 py-2 border-b border-[#9FB0C7]/18 flex items-center justify-between gap-2 shrink-0">
+              <span className="text-[11px] text-[#8696AD]">
                 Auto-extracted script parameters
               </span>
               <div className="flex items-center gap-1.5">
@@ -329,10 +356,10 @@ export function StrategyPanel({
                       onClick={onToggleIgnoreDateRange}
                       aria-pressed={ignoreDateRange}
                       title="Evaluate strategy across all timestamps in the CSV regardless of Start/End Date inputs"
-                      className={`flex items-center gap-1 px-2 py-1 rounded border text-[10px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`flex items-center gap-1 px-2 py-1 rounded border text-[10px] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                         ignoreDateRange
-                          ? 'bg-[#2962FF] border-[#2962FF] text-white'
-                          : 'bg-[#0E1015] border-[#2b2b43] text-[#d1d4dc] hover:text-white hover:border-[#2962FF]'
+                          ? 'chrome-tab-active'
+                          : 'btn-chrome-secondary'
                       }`}
                     >
                       <InfinityIcon className="w-3 h-3" />
@@ -341,9 +368,9 @@ export function StrategyPanel({
                     <button
                       type="button"
                       onClick={onFitDateRangeToCsv}
-                      className="flex items-center gap-1 px-2 py-1 rounded bg-[#0E1015] border border-[#2b2b43] text-[10px] text-[#d1d4dc] hover:text-white hover:border-[#2962FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="btn-chrome-secondary flex items-center gap-1 px-2 py-1 rounded text-[10px] whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      <CalendarRange className="w-3 h-3 text-[#2962FF]" />
+                      <CalendarRange className="w-3 h-3 text-[#E6ECF5]" />
                       <span>Fit Dates</span>
                     </button>
                   </>
@@ -351,7 +378,7 @@ export function StrategyPanel({
                 <button
                   type="button"
                   onClick={onResetOverrides}
-                  className="flex items-center gap-1 px-2 py-1 rounded bg-[#0E1015] border border-[#2b2b43] text-[10px] text-[#d1d4dc] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-chrome-secondary flex items-center gap-1 px-2 py-1 rounded text-[10px] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Reset</span>
@@ -361,16 +388,16 @@ export function StrategyPanel({
 
             <div className="flex-1 overflow-auto p-3 pb-5 space-y-3.5">
               {inputs.length === 0 ? (
-                <div className="text-xs text-[#758696] py-6 text-center">
-                  No <code className="text-[#d1d4dc]">input.*</code> declarations detected in the current script.
+                <div className="text-xs text-[#8696AD] py-6 text-center">
+                  No <code className="text-[#DCE4F0]">input.*</code> declarations detected in the current script.
                 </div>
               ) : (
                 Array.from(groupedInputs.entries()).map(([groupName, groupItems]) => (
                   <div key={groupName} className="space-y-1.5">
-                    <div className="text-[11px] font-semibold text-white border-b border-[#2b2b43] pb-1 flex items-center justify-between gap-2">
+                    <div className="text-[11px] font-semibold text-[#F4F7FB] border-b border-[#9FB0C7]/18 pb-1 flex items-center justify-between gap-2">
                       <span>{groupName}</span>
                       {ignoreDateRange && /date/i.test(groupName) && (
-                        <span className="text-[10px] font-normal text-[#2962FF]">
+                        <span className="text-[10px] font-normal text-[#7DD3FC]">
                           Any Time active
                         </span>
                       )}
@@ -386,7 +413,7 @@ export function StrategyPanel({
                           >
                             <label
                               htmlFor={`input-${inp.id}`}
-                              className="text-[11px] text-[#d1d4dc] truncate"
+                              className="text-[11px] text-[#A9B7CC] truncate"
                             >
                               {inp.title}
                             </label>
@@ -397,7 +424,7 @@ export function StrategyPanel({
                                 type="checkbox"
                                 checked={Boolean(currentVal)}
                                 onChange={(e) => onOverrideChange(inp.name, e.target.checked)}
-                                className="w-4 h-4 accent-[#2962FF] cursor-pointer shrink-0"
+                                className="w-4 h-4 accent-[#9FB0C7] cursor-pointer shrink-0"
                               />
                             ) : inp.options && inp.options.length > 0 ? (
                               <select
@@ -411,7 +438,7 @@ export function StrategyPanel({
                                       : raw;
                                   onOverrideChange(inp.name, parsed);
                                 }}
-                                className="w-24 bg-[#0E1015] border border-[#2b2b43] rounded px-2 py-1 text-right text-xs font-mono-tabular text-white focus:outline-none focus:border-[#2962FF] shrink-0"
+                                className="w-24 chrome-surface-inset rounded px-2 py-1 text-right text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5] shrink-0"
                               >
                                 {inp.options.map((opt) => (
                                   <option key={String(opt)} value={String(opt)}>
@@ -425,7 +452,7 @@ export function StrategyPanel({
                                 type="text"
                                 value={String(currentVal)}
                                 onChange={(e) => onOverrideChange(inp.name, e.target.value)}
-                                className="w-24 bg-[#0E1015] border border-[#2b2b43] rounded px-2 py-1 text-xs font-mono-tabular text-white focus:outline-none focus:border-[#2962FF] shrink-0"
+                                className="w-24 chrome-surface-inset rounded px-2 py-1 text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5] shrink-0"
                               />
                             ) : (
                               <input
@@ -444,7 +471,7 @@ export function StrategyPanel({
                                     );
                                   }
                                 }}
-                                className="w-24 bg-[#0E1015] border border-[#2b2b43] rounded px-2 py-1 text-right text-xs font-mono-tabular text-white focus:outline-none focus:border-[#2962FF] shrink-0"
+                                className="w-24 chrome-surface-inset rounded px-2 py-1 text-right text-xs font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5] shrink-0"
                               />
                             )}
                           </div>
@@ -468,18 +495,18 @@ export function StrategyPanel({
               }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
-              className={`border border-dashed rounded-xl p-4 text-center transition-colors ${
+              className={`border border-dashed rounded-xl p-4 text-center transition-all ${
                 isDragging
-                  ? 'border-[#2962FF] bg-[#2962FF]/10'
-                  : 'border-[#2b2b43] bg-[#0E1015]/60'
+                  ? 'border-[#E6ECF5] bg-[#2B4670]/26 shadow-[0_0_24px_rgba(159,176,199,0.2)]'
+                  : 'border-[#9FB0C7]/24 bg-[#0D1422]/72'
               }`}
             >
-              <Upload className="w-5 h-5 text-[#2962FF] mx-auto mb-1.5" />
-              <div className="text-xs font-medium text-white">
+              <Upload className="w-5 h-5 text-[#E6ECF5] mx-auto mb-1.5" />
+              <div className="text-xs font-medium text-[#F4F7FB]">
                 Drop Candle CSV File Here
               </div>
-              <div className="text-[11px] text-[#758696] mt-0.5 mb-3">
-                Supports <code className="text-[#d1d4dc]">Time (UTC),Open,High,Low,Close,Volume</code> · Multi-GB (6+ GB) <code className="text-[#d1d4dc]">1s</code> CSVs stream from disk
+              <div className="text-[11px] text-[#8696AD] mt-0.5 mb-3">
+                Supports <code className="text-[#DCE4F0]">Time (UTC),Open,High,Low,Close,Volume</code> · Multi-GB (6+ GB) <code className="text-[#DCE4F0]">1s</code> CSVs stream from disk
               </div>
 
               <input
@@ -499,7 +526,7 @@ export function StrategyPanel({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isParsingCsv}
-                  className="px-3 py-1.5 rounded-lg bg-[#2962FF] hover:bg-[#1e53e5] disabled:opacity-60 text-white text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-chrome-primary px-3 py-1.5 rounded-lg disabled:opacity-60 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {isParsingCsv
                     ? `Parsing CSV${parseProgress !== null ? ` (${parseProgress}%)` : '...'}`
@@ -508,7 +535,7 @@ export function StrategyPanel({
                 <button
                   type="button"
                   onClick={() => setPasteCsvOpen((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg bg-[#131722] border border-[#2b2b43] hover:border-[#758696] text-[#d1d4dc] text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-chrome-secondary px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {pasteCsvOpen ? 'Hide Paste Box' : 'Paste CSV Text'}
                 </button>
@@ -517,7 +544,7 @@ export function StrategyPanel({
                     type="button"
                     onClick={onOpenDriveImport}
                     data-testid="panel-open-drive-import-btn"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E1015] border border-[#26a69a]/60 hover:bg-[#26a69a]/15 text-[#26a69a] text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="btn-chrome-secondary flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-[#7DD3FC]/45 text-[#7DD3FC] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <CloudDownload className="w-3.5 h-3.5" />
                     <span>Google Drive → data/</span>
@@ -526,9 +553,9 @@ export function StrategyPanel({
               </div>
 
               {isParsingCsv && (
-                <div className="mt-3 w-full bg-[#131722] rounded-full h-1.5 overflow-hidden">
+                <div className="mt-3 w-full bg-[#090E18] rounded-full h-1.5 overflow-hidden border border-[#9FB0C7]/16">
                   <div
-                    className="h-full bg-[#2962FF] transition-all duration-150"
+                    className="h-full chrome-progress-fill transition-all duration-150"
                     style={{ width: `${Math.max(8, parseProgress ?? 15)}%` }}
                   />
                 </div>
@@ -537,7 +564,7 @@ export function StrategyPanel({
 
             {pasteCsvOpen && (
               <div className="space-y-2">
-                <label htmlFor="raw-csv-paste" className="text-[11px] text-[#758696] block">
+                <label htmlFor="raw-csv-paste" className="text-[11px] text-[#8696AD] block">
                   Paste raw candle CSV rows:
                 </label>
                 <textarea
@@ -545,12 +572,12 @@ export function StrategyPanel({
                   rows={5}
                   value={rawCsvDraft}
                   onChange={(e) => setRawCsvDraft(e.target.value)}
-                  className="w-full rounded-lg bg-[#0E1015] border border-[#2b2b43] p-2 font-mono text-[10px] text-[#d1d4dc] focus:outline-none focus:border-[#2962FF]"
+                  className="w-full rounded-lg chrome-surface-inset p-2 font-mono text-[10px] text-[#DCE4F0] focus:outline-none focus:border-[#E6ECF5]"
                 />
                 <button
                   type="button"
                   onClick={() => onUploadCsvText(rawCsvDraft, 'Pasted_Candles.csv')}
-                  className="w-full py-1.5 px-3 rounded-lg bg-[#2962FF] hover:bg-[#1e53e5] text-white text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-chrome-primary w-full py-1.5 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Import Pasted CSV
                 </button>
@@ -558,13 +585,13 @@ export function StrategyPanel({
             )}
 
             {csvError && (
-              <div className="rounded-lg border border-[#ef5350]/60 bg-[#ef5350]/10 p-2.5 text-xs text-[#ef5350]">
+              <div className="rounded-lg border border-[#FB7185]/55 bg-[#FB7185]/10 p-2.5 text-xs text-[#FB7185]">
                 {csvError}
               </div>
             )}
 
             {csvWarnings.length > 0 && (
-              <div className="rounded-lg border border-[#2b2b43] bg-[#0E1015] p-2 text-[11px] text-[#d1d4dc]">
+              <div className="rounded-lg chrome-surface-inset p-2 text-[11px] text-[#A9B7CC]">
                 {csvWarnings.map((w, idx) => (
                   <div key={idx}>{w}</div>
                 ))}
@@ -574,18 +601,18 @@ export function StrategyPanel({
             {linkedLargeSource && onOpenLargeReextract && (
               <div
                 data-testid="linked-large-file-card"
-                className="border border-[#26a69a]/60 rounded-lg p-3 bg-[#26a69a]/8 space-y-2"
+                className="border border-[#7DD3FC]/45 rounded-lg p-3 bg-[#7DD3FC]/8 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-white flex items-center gap-1.5 min-w-0">
-                    <HardDrive className="w-3.5 h-3.5 text-[#26a69a] shrink-0" />
+                  <span className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5 min-w-0">
+                    <HardDrive className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
                     <span className="truncate">{linkedLargeSource.name}</span>
                   </span>
-                  <span className="text-[10px] font-mono-tabular text-[#26a69a] shrink-0">
+                  <span className="text-[10px] font-mono-tabular text-[#7DD3FC] shrink-0">
                     {formatBytesCompact(linkedLargeSource.sizeBytes)} · {linkedLargeSource.detectedTimeframe}
                   </span>
                 </div>
-                <div className="text-[10px] text-[#d1d4dc] font-mono-tabular">
+                <div className="text-[10px] text-[#A9B7CC] font-mono-tabular">
                   Full range on disk: {formatUtcDate(linkedLargeSource.startTime).slice(0, 10)} →{' '}
                   {formatUtcDate(linkedLargeSource.endTime).slice(0, 10)}
                 </div>
@@ -593,30 +620,75 @@ export function StrategyPanel({
                   {streamingBacktestProgress && isStreamingLargeCsv && (
                     <div
                       data-testid="panel-streaming-backtest-progress"
-                      className="rounded-md border border-[#26a69a]/60 bg-[#0E1015] p-2 space-y-1.5 text-[10px] font-mono-tabular"
+                      className="rounded-md border border-[#7DD3FC]/45 chrome-surface-inset p-2 space-y-1.5 text-[10px] font-mono-tabular"
                     >
-                      <div className="flex items-center justify-between text-white font-semibold">
-                        <span>
-                          Chunk #{streamingBacktestProgress.chunkIndex} · {streamingBacktestProgress.pct}%
+                      <div className="flex items-center justify-between text-[#F4F7FB] font-semibold">
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#7DD3FC] animate-pulse" aria-hidden="true" />
+                          Live Mode · Chunk #{streamingBacktestProgress.chunkIndex} ({streamingBacktestProgress.pct}%)
                         </span>
-                        <span className="text-[#26a69a]">
+                        <span className="text-[#7DD3FC]">
                           {streamingBacktestProgress.tradesCount.toLocaleString()} trades
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-[#131722] overflow-hidden">
+                      <div className="w-full h-1.5 rounded-full bg-[#090E18] overflow-hidden border border-[#9FB0C7]/15">
                         <div
-                          className="h-full bg-[#26a69a] transition-all duration-150"
+                          className="h-full chrome-progress-fill transition-all duration-150"
                           style={{ width: `${Math.max(4, streamingBacktestProgress.pct)}%` }}
                         />
                       </div>
-                      <div className="flex items-center justify-between text-[#758696]">
+                      <div className="flex items-center justify-between text-[#8696AD]">
+                        <span>
+                          W/L:{' '}
+                          <strong className="text-[#7DD3FC]">
+                            {streamingBacktestProgress.winningTrades.toLocaleString()}
+                          </strong>
+                          /
+                          <strong className="text-[#FB7185]">
+                            {streamingBacktestProgress.losingTrades.toLocaleString()}
+                          </strong>
+                        </span>
+                        <span>
+                          Buy/Sell:{' '}
+                          <strong className="text-[#7DD3FC]">
+                            {streamingBacktestProgress.longTrades.toLocaleString()}
+                          </strong>
+                          /
+                          <strong className="text-[#FB7185]">
+                            {streamingBacktestProgress.shortTrades.toLocaleString()}
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[#8696AD]">
+                        <span>
+                          B/S WR:{' '}
+                          <strong className="text-[#7DD3FC]">
+                            {streamingBacktestProgress.longWinRate.toFixed(0)}%
+                          </strong>
+                          {' / '}
+                          <strong className="text-[#FB7185]">
+                            {streamingBacktestProgress.shortWinRate.toFixed(0)}%
+                          </strong>
+                        </span>
+                        <span>
+                          Streak:{' '}
+                          <strong className="text-[#7DD3FC]">
+                            {streamingBacktestProgress.maxConsecutiveWins}W
+                          </strong>
+                          {' · '}
+                          <strong className="text-[#FB7185]">
+                            {streamingBacktestProgress.maxConsecutiveLosses}L
+                          </strong>
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[#8696AD]">
                         <span>
                           PnL:{' '}
                           <strong
                             className={
                               streamingBacktestProgress.netProfit >= 0
-                                ? 'text-[#26a69a]'
-                                : 'text-[#ef5350]'
+                                ? 'text-[#7DD3FC]'
+                                : 'text-[#FB7185]'
                             }
                           >
                             {streamingBacktestProgress.netProfit >= 0 ? '+' : ''}
@@ -628,7 +700,7 @@ export function StrategyPanel({
                           <button
                             type="button"
                             onClick={onCancelLargeStream}
-                            className="text-[#ef5350] hover:underline cursor-pointer"
+                            className="text-[#FB7185] hover:underline cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -642,11 +714,11 @@ export function StrategyPanel({
                       disabled={isStreamingLargeCsv}
                       onClick={onRunFullStreamingBacktest}
                       data-testid="panel-full-chunked-backtest-btn"
-                      className="w-full py-1.5 px-3 rounded-md bg-[#2962FF] hover:bg-[#1e53e5] disabled:opacity-60 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                      className="btn-chrome-primary w-full py-1.5 px-3 rounded-md disabled:opacity-60 text-[11px] font-semibold cursor-pointer"
                     >
                       {isStreamingLargeCsv && streamingBacktestProgress
-                        ? `Running Full File (${streamingBacktestProgress.pct}%)...`
-                        : `Run Full-File Backtest Chunk-by-Chunk (${activeTimeframe})`}
+                        ? `Live Mode Streaming (${streamingBacktestProgress.pct}%)...`
+                        : `Run Full-File Live Mode Backtest (${activeTimeframe})`}
                     </button>
                   )}
                   {canHydrateLive1s && onHydrateLive1sWindow && (
@@ -655,7 +727,7 @@ export function StrategyPanel({
                       disabled={isStreamingLargeCsv}
                       onClick={onHydrateLive1sWindow}
                       data-testid="panel-hydrate-live-btn"
-                      className="w-full py-1.5 px-3 rounded-md bg-[#26a69a] hover:bg-[#1f8e83] disabled:opacity-60 text-[#0E1015] text-[11px] font-semibold transition-colors cursor-pointer"
+                      className="w-full py-1.5 px-3 rounded-md bg-[#7DD3FC] hover:bg-[#BAE6FD] disabled:opacity-60 text-[#06090F] text-[11px] font-semibold transition-colors cursor-pointer"
                     >
                       Load 30D {linkedLargeSource.detectedTimeframe} Live → {activeTimeframe}
                     </button>
@@ -665,7 +737,7 @@ export function StrategyPanel({
                     disabled={isStreamingLargeCsv}
                     onClick={onOpenLargeReextract}
                     data-testid="reextract-large-file-btn"
-                    className="w-full py-1.5 px-3 rounded-md bg-[#0E1015] border border-[#26a69a]/60 text-[#26a69a] hover:bg-[#26a69a]/10 disabled:opacity-60 text-[11px] font-semibold transition-colors cursor-pointer"
+                    className="btn-chrome-secondary w-full py-1.5 px-3 rounded-md border-[#7DD3FC]/45 text-[#7DD3FC] disabled:opacity-60 text-[11px] font-semibold cursor-pointer"
                   >
                     Extract Another Date Range / Timeframe
                   </button>
@@ -674,10 +746,10 @@ export function StrategyPanel({
             )}
 
             {/* Active Dataset Stats + Source/Strategy Timeframe Controls */}
-            <div className="border border-[#2b2b43] rounded-lg p-3 bg-[#0E1015]/50 space-y-2.5">
+            <div className="chrome-surface-inset rounded-lg p-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#2962FF]" />
+                <span className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5">
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#E6ECF5]" />
                   <span>Loaded Dataset</span>
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
@@ -686,7 +758,7 @@ export function StrategyPanel({
                     onClick={onOpenSaveModal}
                     disabled={dataset.candles.length === 0 || isParsingCsv}
                     data-testid="panel-save-dataset-btn"
-                    className="flex items-center gap-1 px-2 py-1 rounded bg-[#2962FF] hover:bg-[#1e53e5] disabled:opacity-50 text-[10px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
+                    className="btn-chrome-primary flex items-center gap-1 px-2 py-1 rounded disabled:opacity-50 text-[10px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Save className="w-3 h-3" />
                     <span>Save CSV</span>
@@ -694,7 +766,7 @@ export function StrategyPanel({
                   <button
                     type="button"
                     onClick={onLoadDemoData}
-                    className="text-[11px] text-[#758696] hover:text-white hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    className="text-[11px] text-[#8696AD] hover:text-[#F4F7FB] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Demo 5m
                   </button>
@@ -703,22 +775,22 @@ export function StrategyPanel({
 
               <dl className="space-y-1.5 text-[11px] font-mono-tabular">
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#758696]">File</dt>
-                  <dd className="text-white truncate">{dataset.name}</dd>
+                  <dt className="text-[#8696AD]">File</dt>
+                  <dd className="text-[#F4F7FB] truncate">{dataset.name}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#758696]">Source Candles</dt>
-                  <dd className="text-[#d1d4dc]">{dataset.candles.length.toLocaleString()}</dd>
+                  <dt className="text-[#8696AD]">Source Candles</dt>
+                  <dd className="text-[#DCE4F0]">{dataset.candles.length.toLocaleString()}</dd>
                 </div>
                 <div className="flex justify-between items-center gap-2">
-                  <dt className="text-[#758696]">File Base TF</dt>
+                  <dt className="text-[#8696AD]">File Base TF</dt>
                   <dd>
                     <select
                       aria-label="Declared base file timeframe"
                       data-testid="source-tf-select"
                       value={sourceTimeframe}
                       onChange={(e) => onChangeSourceTimeframe(e.target.value as TimeframeId)}
-                      className="bg-[#131722] border border-[#2b2b43] rounded px-1.5 py-0.5 text-[11px] font-mono-tabular text-white focus:outline-none focus:border-[#2962FF] cursor-pointer"
+                      className="bg-[#090E18]/88 border border-[#9FB0C7]/22 rounded px-1.5 py-0.5 text-[11px] font-mono-tabular text-[#F4F7FB] focus:outline-none focus:border-[#E6ECF5] cursor-pointer"
                     >
                       {TIMEFRAME_OPTIONS.map((opt) => (
                         <option key={opt.id} value={opt.id}>
@@ -729,14 +801,14 @@ export function StrategyPanel({
                   </dd>
                 </div>
                 <div className="flex justify-between items-center gap-2">
-                  <dt className="text-[#758696]">Backtest & Chart TF</dt>
+                  <dt className="text-[#8696AD]">Backtest & Chart TF</dt>
                   <dd>
                     <select
                       aria-label="Active strategy and chart timeframe"
                       data-testid="active-tf-select"
                       value={activeTimeframe}
                       onChange={(e) => onChangeActiveTimeframe(e.target.value as TimeframeId)}
-                      className="bg-[#131722] border border-[#2b2b43] rounded px-1.5 py-0.5 text-[11px] font-mono-tabular text-[#26a69a] font-semibold focus:outline-none focus:border-[#2962FF] cursor-pointer"
+                      className="bg-[#090E18]/88 border border-[#7DD3FC]/40 rounded px-1.5 py-0.5 text-[11px] font-mono-tabular text-[#7DD3FC] font-semibold focus:outline-none focus:border-[#E6ECF5] cursor-pointer"
                     >
                       {TIMEFRAME_OPTIONS.map((opt) => {
                         const effectiveMinTf = linkedLargeSource?.detectedTimeframe ?? sourceTimeframe;
@@ -753,16 +825,16 @@ export function StrategyPanel({
                 </div>
                 {ticksPerBar !== null && (
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#758696]">Live Ticks / Candle</dt>
-                    <dd className="text-[#26a69a]">
+                    <dt className="text-[#8696AD]">Live Ticks / Candle</dt>
+                    <dd className="text-[#7DD3FC]">
                       {ticksPerBar.toLocaleString()} × {sourceTimeframe} per {activeTimeframe} bar
                     </dd>
                   </div>
                 )}
                 {diskIntrabarActive && linkedLargeSource && (
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#758696]">Disk Intrabar SL/TP</dt>
-                    <dd className="text-[#26a69a]">
+                    <dt className="text-[#8696AD]">Disk Intrabar SL/TP</dt>
+                    <dd className="text-[#7DD3FC]">
                       Exact {linkedLargeSource.detectedTimeframe} on Disk (All Years)
                     </dd>
                   </div>
@@ -773,25 +845,25 @@ export function StrategyPanel({
                       type="button"
                       onClick={() => onChangeActiveTimeframe('1m')}
                       data-testid="quick-switch-1m-btn"
-                      className="w-full py-1 px-2.5 rounded bg-[#26a69a]/15 border border-[#26a69a]/60 hover:bg-[#26a69a]/25 text-[#26a69a] text-[10px] font-semibold transition-colors cursor-pointer"
+                      className="btn-chrome-secondary w-full py-1 px-2.5 rounded border-[#7DD3FC]/45 text-[#7DD3FC] text-[10px] font-semibold cursor-pointer"
                     >
                       Backtest on 1m ({(secondsTo1mTicks ?? 60).toLocaleString()}× {sourceTimeframe}/bar)
                     </button>
                   </div>
                 )}
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#758696]">Tick Size (mintick)</dt>
-                  <dd className="text-[#d1d4dc]">
+                  <dt className="text-[#8696AD]">Tick Size (mintick)</dt>
+                  <dd className="text-[#DCE4F0]">
                     {dataset.mintick} ({dataset.precision} dec)
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#758696]">Start UTC</dt>
-                  <dd className="text-[#d1d4dc]">{formatUtcDate(dataset.startTime)}</dd>
+                  <dt className="text-[#8696AD]">Start UTC</dt>
+                  <dd className="text-[#DCE4F0]">{formatUtcDate(dataset.startTime)}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#758696]">End UTC</dt>
-                  <dd className="text-[#d1d4dc]">{formatUtcDate(dataset.endTime)}</dd>
+                  <dt className="text-[#8696AD]">End UTC</dt>
+                  <dd className="text-[#DCE4F0]">{formatUtcDate(dataset.endTime)}</dd>
                 </div>
               </dl>
             </div>
@@ -799,7 +871,7 @@ export function StrategyPanel({
             {/* Project data/ Folder (Shared CSVs stored inside project files + picked PC folders) */}
             {projectDataAvailable && (
               <div
-                className="border border-[#26a69a]/50 rounded-lg p-3 bg-[#0E1015]/50 space-y-2.5"
+                className="border border-[#7DD3FC]/38 rounded-lg p-3 bg-[#0D1422]/72 space-y-2.5"
                 data-testid="project-data-folder-card"
               >
                 <input
@@ -816,8 +888,8 @@ export function StrategyPanel({
                   }}
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-                    <FolderGit2 className="w-3.5 h-3.5 text-[#26a69a]" />
+                  <span className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5">
+                    <FolderGit2 className="w-3.5 h-3.5 text-[#7DD3FC]" />
                     <span>Project data/ Folder ({projectDataFiles.length})</span>
                   </span>
                   <div className="flex items-center gap-2.5 shrink-0">
@@ -827,7 +899,7 @@ export function StrategyPanel({
                         onClick={() => pcFolderInputRef.current?.click()}
                         data-testid="project-folder-pick-pc-btn"
                         title="Select a folder on your PC to load all CSV files directly from disk"
-                        className="flex items-center gap-1 text-[11px] text-[#26a69a] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                        className="flex items-center gap-1 text-[11px] text-[#7DD3FC] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Folder className="w-3 h-3" />
                         <span>Open PC Folder</span>
@@ -839,7 +911,7 @@ export function StrategyPanel({
                         onClick={onOpenDriveImport}
                         data-testid="project-folder-drive-import-btn"
                         title="Import a CSV directly from Google Drive into data/"
-                        className="flex items-center gap-1 text-[11px] text-[#2962FF] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                        className="flex items-center gap-1 text-[11px] text-[#E6ECF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <CloudDownload className="w-3 h-3" />
                         <span>Drive</span>
@@ -850,7 +922,7 @@ export function StrategyPanel({
                         type="button"
                         onClick={onRefreshProjectData}
                         title="Scan project data/ folder for newly added CSV files"
-                        className="flex items-center gap-1 text-[11px] text-[#d1d4dc] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+                        className="flex items-center gap-1 text-[11px] text-[#A9B7CC] hover:text-[#F4F7FB] whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
                       </button>
@@ -860,18 +932,18 @@ export function StrategyPanel({
 
                 {projectDataFiles.length === 0 ? (
                   <div className="space-y-2 py-1">
-                    <div className="text-[11px] text-[#758696] leading-relaxed">
-                      Put CSV folders inside <code className="text-[#26a69a]">data/</code> when
+                    <div className="text-[11px] text-[#8696AD] leading-relaxed">
+                      Put CSV folders inside <code className="text-[#7DD3FC]">data/</code> when
                       running locally, or click{' '}
-                      <strong className="text-[#d1d4dc]">Open PC Folder</strong> to pick the{' '}
-                      <code className="text-[#26a69a]">data/</code> folder on your computer right now.
+                      <strong className="text-[#DCE4F0]">Open PC Folder</strong> to pick the{' '}
+                      <code className="text-[#7DD3FC]">data/</code> folder on your computer right now.
                     </div>
                     {onPickPcFolder && (
                       <button
                         type="button"
                         onClick={() => pcFolderInputRef.current?.click()}
                         data-testid="project-folder-pick-pc-cta"
-                        className="w-full py-1.5 px-3 rounded-lg bg-[#26a69a]/15 border border-[#26a69a]/60 hover:bg-[#26a69a]/25 text-[#26a69a] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="btn-chrome-secondary w-full py-1.5 px-3 rounded-lg border-[#7DD3FC]/45 text-[#7DD3FC] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Folder className="w-3.5 h-3.5" />
                         <span>Open PC Folder (Any Size)</span>
@@ -894,28 +966,28 @@ export function StrategyPanel({
                                 } · ${formatBytesCompact(pf.sizeBytes)})`
                               : `${pf.name} (${formatBytesCompact(pf.sizeBytes)})`
                           }
-                          className="rounded-lg border border-[#2b2b43] bg-[#131722] hover:border-[#26a69a]/60 p-2 flex items-center justify-between gap-2 transition-colors"
+                          className="rounded-lg border border-[#9FB0C7]/18 bg-[#0D1422]/72 hover:border-[#7DD3FC]/55 p-2 flex items-center justify-between gap-2 transition-colors"
                         >
                           <div className="min-w-0 flex items-center gap-2">
                             {isFolder && (
-                              <Folder className="w-3.5 h-3.5 text-[#26a69a] shrink-0" />
+                              <Folder className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
                             )}
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
                                 <span
-                                  className="text-xs font-medium text-white truncate"
+                                  className="text-xs font-medium text-[#F4F7FB] truncate"
                                   title={pf.name}
                                 >
                                   {pf.name}
                                 </span>
                                 {pf.timeframe && (
-                                  <span className="px-1.5 py-0.5 rounded bg-[#26a69a]/15 text-[#26a69a] text-[9px] font-mono-tabular font-semibold shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded bg-[#7DD3FC]/15 text-[#7DD3FC] text-[9px] font-mono-tabular font-semibold shrink-0">
                                     {pf.timeframe}
                                   </span>
                                 )}
                               </div>
                               {!isFolder && (
-                                <div className="text-[10px] font-mono-tabular text-[#758696]">
+                                <div className="text-[10px] font-mono-tabular text-[#8696AD]">
                                   {formatBytesCompact(pf.sizeBytes)}
                                 </div>
                               )}
@@ -927,7 +999,7 @@ export function StrategyPanel({
                               disabled={loadingProjectFile !== null || isParsingCsv}
                               onClick={() => onLoadProjectFile(pf)}
                               data-testid={`load-project-file-${pf.name}`}
-                              className="px-2.5 py-1 rounded bg-[#26a69a] hover:bg-[#1f8e83] disabled:opacity-60 text-[#0E1015] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                              className="px-2.5 py-1 rounded bg-[#7DD3FC] hover:bg-[#BAE6FD] disabled:opacity-60 text-[#06090F] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                             >
                               {isLoading ? 'Loading...' : 'Load'}
                             </button>
@@ -942,27 +1014,27 @@ export function StrategyPanel({
 
             {/* Saved CSV Candle Library (IndexedDB) */}
             <div
-              className="border border-[#2b2b43] rounded-lg p-3 bg-[#0E1015]/50 space-y-2.5"
+              className="chrome-surface-inset rounded-lg p-3 space-y-2.5"
               data-testid="saved-csv-library"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-white flex items-center gap-1.5">
-                  <FolderOpen className="w-3.5 h-3.5 text-[#26a69a]" />
+                <span className="text-xs font-semibold text-[#F4F7FB] flex items-center gap-1.5">
+                  <FolderOpen className="w-3.5 h-3.5 text-[#7DD3FC]" />
                   <span>Saved CSV Library ({savedDatasets.length})</span>
                 </span>
                 <button
                   type="button"
                   onClick={onOpenSaveModal}
                   disabled={dataset.candles.length === 0 || isParsingCsv}
-                  className="text-[11px] text-[#2962FF] hover:underline disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-[11px] text-[#E6ECF5] hover:underline disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   + Save Current
                 </button>
               </div>
 
               {savedDatasets.length === 0 ? (
-                <div className="text-[11px] text-[#758696] leading-relaxed py-2">
-                  No saved CSV files yet. Click <strong className="text-[#d1d4dc]">Save CSV</strong>{' '}
+                <div className="text-[11px] text-[#8696AD] leading-relaxed py-2">
+                  No saved CSV files yet. Click <strong className="text-[#DCE4F0]">Save CSV</strong>{' '}
                   after uploading a file to store it locally and select its timeframe (1s–12M) for
                   instant one-click reload anytime.
                 </div>
@@ -974,11 +1046,11 @@ export function StrategyPanel({
                       <div
                         key={item.id}
                         data-testid={`saved-dataset-card-${item.id}`}
-                        className="rounded-lg border border-[#2b2b43] bg-[#131722] p-2.5 space-y-1.5"
+                        className="rounded-lg border border-[#9FB0C7]/18 bg-[#0D1422]/72 p-2.5 space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
-                            className="text-xs font-medium text-white truncate"
+                            className="text-xs font-medium text-[#F4F7FB] truncate"
                             title={item.name}
                           >
                             {item.name}
@@ -992,7 +1064,7 @@ export function StrategyPanel({
                                 e.target.value as TimeframeId
                               )
                             }
-                            className="bg-[#0E1015] border border-[#2b2b43] rounded px-1.5 py-0.5 text-[10px] font-mono-tabular text-[#26a69a] focus:outline-none focus:border-[#2962FF] cursor-pointer shrink-0"
+                            className="bg-[#090E18]/84 border border-[#9FB0C7]/22 rounded px-1.5 py-0.5 text-[10px] font-mono-tabular text-[#7DD3FC] focus:outline-none focus:border-[#E6ECF5] cursor-pointer shrink-0"
                           >
                             {TIMEFRAME_OPTIONS.map((opt) => (
                               <option key={opt.id} value={opt.id}>
@@ -1002,7 +1074,7 @@ export function StrategyPanel({
                           </select>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular text-[#758696]">
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-mono-tabular text-[#8696AD]">
                           <span>
                             {item.candleCount.toLocaleString()} bars ·{' '}
                             {formatBytesCompact(item.approxBytes)}
@@ -1019,7 +1091,7 @@ export function StrategyPanel({
                             disabled={loadingLibraryId !== null}
                             onClick={() => onLoadSavedDataset(item.id)}
                             data-testid={`load-saved-${item.id}`}
-                            className="flex-1 py-1 px-2.5 rounded bg-[#2962FF] hover:bg-[#1e53e5] disabled:opacity-60 text-white text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer"
+                            className="btn-chrome-primary flex-1 py-1 px-2.5 rounded disabled:opacity-60 text-[11px] font-medium whitespace-nowrap cursor-pointer"
                           >
                             {isLoading ? 'Loading...' : `Load (${item.timeframe})`}
                           </button>
@@ -1029,7 +1101,7 @@ export function StrategyPanel({
                             onClick={() => onDeleteSavedDataset(item.id)}
                             aria-label={`Delete ${item.name}`}
                             title="Remove from saved library"
-                            className="p-1.5 rounded bg-[#0E1015] border border-[#2b2b43] hover:border-[#ef5350] text-[#758696] hover:text-[#ef5350] transition-colors cursor-pointer"
+                            className="btn-chrome-secondary p-1.5 rounded hover:border-[#FB7185]/60 hover:text-[#FB7185] cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -1041,11 +1113,11 @@ export function StrategyPanel({
               )}
             </div>
 
-            <div className="border border-[#2b2b43] rounded-lg p-3 bg-[#0E1015]/50">
-              <div className="text-[11px] font-semibold text-white mb-1.5">
+            <div className="chrome-surface-inset rounded-lg p-3">
+              <div className="text-[11px] font-semibold text-[#F4F7FB] mb-1.5">
                 Supported CSV Format
               </div>
-              <pre className="text-[10px] font-mono text-[#758696] overflow-x-auto leading-relaxed">
+              <pre className="text-[10px] font-mono text-[#8696AD] overflow-x-auto leading-relaxed">
 {`Time (UTC),Open,High,Low,Close,Volume 
 2015.01.01 22:00:00,119.746,119.746,119.743,119.744,4.5
 2015.01.01 22:01:00,119.747,119.747,119.701,119.701,7.5`}
