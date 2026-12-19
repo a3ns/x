@@ -2493,19 +2493,21 @@ export default function App() {
                   </span>
                 </div>
               </div>
-              <span className="hidden md:inline text-white/20" aria-hidden="true">
+              <span className="hidden xl:inline text-white/20" aria-hidden="true">
                 |
               </span>
-              <div className="hidden md:flex items-center gap-2 text-xs text-[#968CAD] truncate">
-                <span className="text-[#E4DCF0] font-mono-tabular truncate">{dataset.name}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular text-[#D946EF] font-medium">
+              <div className="hidden xl:flex items-center gap-1.5 text-xs text-[#968CAD] min-w-0">
+                <span className="text-[#E4DCF0] font-mono-tabular truncate max-w-[160px] 2xl:max-w-[240px]" title={dataset.name}>
+                  {dataset.name}
+                </span>
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="font-mono-tabular text-[#D946EF] font-medium shrink-0">
                   {activeTimeframe}
                   {sourceTimeframe !== activeTimeframe ? ` (${sourceTimeframe})` : ''}
                 </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular text-[#A79FB8]">
-                  {chartCandlesAll.length.toLocaleString()} bars
+                <span aria-hidden="true" className="shrink-0">·</span>
+                <span className="font-mono-tabular text-[#A79FB8] shrink-0">
+                  {chartCandlesAll.length.toLocaleString()}
                 </span>
               </div>
             </div>
@@ -2796,6 +2798,8 @@ export default function App() {
                     e.preventDefault();
                     const startY = e.clientY;
                     const startH = dockCollapsed ? 38 : dockHeight;
+                    let latestH = dockHeight;
+                    let latestCollapsed = dockCollapsed;
                     setActiveResizer('dock');
                     document.body.style.cursor = 'row-resize';
                     document.body.style.userSelect = 'none';
@@ -2805,40 +2809,37 @@ export default function App() {
                       const maxH = Math.max(260, Math.floor(window.innerHeight * 0.68));
                       const rawNext = startH + deltaY;
                       if (rawNext < 78) {
+                        latestCollapsed = true;
                         setDockCollapsed(true);
                       } else {
                         const clamped = Math.max(110, Math.min(maxH, Math.round(rawNext)));
+                        latestCollapsed = false;
+                        latestH = clamped;
                         setDockCollapsed(false);
                         setDockHeight(clamped);
                       }
                     };
 
-                    const onUp = () => {
+                    const cleanup = () => {
                       setActiveResizer(null);
                       document.body.style.cursor = '';
                       document.body.style.userSelect = '';
                       window.removeEventListener('pointermove', onMove);
-                      window.removeEventListener('pointerup', onUp);
-                      setDockHeight((h) => {
-                        try {
-                          localStorage.setItem('doepu_dock_height', String(h));
-                        } catch {
-                          // ignore
-                        }
-                        return h;
-                      });
-                      setDockCollapsed((c) => {
-                        try {
-                          localStorage.setItem('doepu_dock_collapsed', String(c));
-                        } catch {
-                          // ignore
-                        }
-                        return c;
-                      });
+                      window.removeEventListener('pointerup', cleanup);
+                      window.removeEventListener('pointercancel', cleanup);
+                      window.removeEventListener('blur', cleanup);
+                      try {
+                        localStorage.setItem('doepu_dock_height', String(latestH));
+                        localStorage.setItem('doepu_dock_collapsed', String(latestCollapsed));
+                      } catch {
+                        // ignore
+                      }
                     };
 
                     window.addEventListener('pointermove', onMove);
-                    window.addEventListener('pointerup', onUp);
+                    window.addEventListener('pointerup', cleanup);
+                    window.addEventListener('pointercancel', cleanup);
+                    window.addEventListener('blur', cleanup);
                   }}
                   className="hidden lg:flex h-2.5 -mt-1 items-center justify-center cursor-row-resize group touch-none"
                 >
@@ -2897,9 +2898,25 @@ export default function App() {
                 e.preventDefault();
                 const startX = e.clientX;
                 const startW = panelWidth;
+                let latestW = panelWidth;
                 setActiveResizer('panel');
                 document.body.style.cursor = 'col-resize';
                 document.body.style.userSelect = 'none';
+
+                const cleanup = () => {
+                  setActiveResizer(null);
+                  document.body.style.cursor = '';
+                  document.body.style.userSelect = '';
+                  window.removeEventListener('pointermove', onMove);
+                  window.removeEventListener('pointerup', cleanup);
+                  window.removeEventListener('pointercancel', cleanup);
+                  window.removeEventListener('blur', cleanup);
+                  try {
+                    localStorage.setItem('doepu_panel_width', String(latestW));
+                  } catch {
+                    // ignore
+                  }
+                };
 
                 const onMove = (ev: PointerEvent) => {
                   const deltaX = startX - ev.clientX;
@@ -2907,34 +2924,17 @@ export default function App() {
                   const rawNext = startW + deltaX;
                   if (rawNext < 190) {
                     setPanelOpen(false);
-                    setActiveResizer(null);
-                    document.body.style.cursor = '';
-                    document.body.style.userSelect = '';
-                    window.removeEventListener('pointermove', onMove);
-                    window.removeEventListener('pointerup', onUp);
+                    cleanup();
                     return;
                   }
-                  setPanelWidth(Math.max(240, Math.min(maxW, Math.round(rawNext))));
-                };
-
-                const onUp = () => {
-                  setActiveResizer(null);
-                  document.body.style.cursor = '';
-                  document.body.style.userSelect = '';
-                  window.removeEventListener('pointermove', onMove);
-                  window.removeEventListener('pointerup', onUp);
-                  setPanelWidth((w) => {
-                    try {
-                      localStorage.setItem('doepu_panel_width', String(w));
-                    } catch {
-                      // ignore
-                    }
-                    return w;
-                  });
+                  latestW = Math.max(240, Math.min(maxW, Math.round(rawNext)));
+                  setPanelWidth(latestW);
                 };
 
                 window.addEventListener('pointermove', onMove);
-                window.addEventListener('pointerup', onUp);
+                window.addEventListener('pointerup', cleanup);
+                window.addEventListener('pointercancel', cleanup);
+                window.addEventListener('blur', cleanup);
               }}
               className="hidden lg:flex w-2.5 shrink-0 items-center justify-center cursor-col-resize group touch-none"
             >

@@ -152,9 +152,9 @@ export function AnalyticsDock({
         data-testid="analytics-dock"
       >
         {/* Tab Header */}
-        <div className="h-[38px] shrink-0 px-2 sm:px-3 border-b border-[rgba(184,174,208,0.2)] bg-[#0D0A14]/60 flex items-center justify-between gap-4">
+        <div className="h-[38px] shrink-0 px-2 sm:px-3 border-b border-[rgba(184,174,208,0.2)] bg-[#0D0A14]/60 flex items-center justify-between gap-2 min-w-0">
           <div
-            className="flex items-center gap-1 overflow-x-auto"
+            className="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar"
             role="tablist"
             aria-label="Analytics Views"
           >
@@ -163,14 +163,16 @@ export function AnalyticsDock({
               role="tab"
               aria-selected={activeTab === 'trades'}
               onClick={() => selectTab('trades')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'trades'
                   ? 'chrome-tab-active'
                   : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
               }`}
             >
               <ListOrdered className="w-3.5 h-3.5" />
-              <span>Trade Ledger ({trades.length.toLocaleString()})</span>
+              <span className="hidden xl:inline">Trade Ledger</span>
+              <span className="xl:hidden">Trades</span>
+              <span className="font-mono-tabular opacity-85">({trades.length.toLocaleString()})</span>
             </button>
 
             <button
@@ -178,7 +180,7 @@ export function AnalyticsDock({
               role="tab"
               aria-selected={activeTab === 'time'}
               onClick={() => selectTab('time')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'time'
                   ? 'chrome-tab-active'
                   : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
@@ -186,7 +188,8 @@ export function AnalyticsDock({
               data-testid="tab-time-analysis"
             >
               <Clock className="w-3.5 h-3.5" />
-              <span>30m Session Stats</span>
+              <span className="hidden xl:inline">30m Session Stats</span>
+              <span className="xl:hidden">30m</span>
             </button>
 
             <button
@@ -194,14 +197,15 @@ export function AnalyticsDock({
               role="tab"
               aria-selected={activeTab === 'equity'}
               onClick={() => selectTab('equity')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'equity'
                   ? 'chrome-tab-active'
                   : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
               }`}
             >
               <LineChart className="w-3.5 h-3.5" />
-              <span>Equity Curve</span>
+              <span className="hidden xl:inline">Equity Curve</span>
+              <span className="xl:hidden">Equity</span>
             </button>
 
             <button
@@ -209,25 +213,25 @@ export function AnalyticsDock({
               role="tab"
               aria-selected={activeTab === 'overview'}
               onClick={() => selectTab('overview')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'overview'
                   ? 'chrome-tab-active'
                   : 'text-[#A79FB8] hover:text-[#F8F4FF] hover:bg-[rgba(124,58,237,0.34)]'
               }`}
             >
               <BarChart2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Performance Summary</span>
-              <span className="sm:hidden">Summary</span>
+              <span className="hidden 2xl:inline">Performance Summary</span>
+              <span className="2xl:hidden">Summary</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#A79FB8] font-mono-tabular whitespace-nowrap shrink-0">
-            <span className="hidden xl:inline">{result.strategyTitle}</span>
-            <span className="hidden xl:inline text-[rgba(184,174,208,0.3)]" aria-hidden="true">·</span>
-            <span className="hidden sm:inline">Initial {metrics.initialCapital.toFixed(0)}</span>
-            <span className="hidden sm:inline text-[rgba(184,174,208,0.3)]" aria-hidden="true">·</span>
-            <span className={`hidden sm:inline font-semibold ${metrics.netProfit >= 0 ? 'text-[#D946EF]' : 'text-[#FF2A85]'}`}>
-              Final {metrics.finalEquity.toFixed(2)}
+          <div className="flex items-center gap-1.5 text-[11px] text-[#A79FB8] font-mono-tabular whitespace-nowrap shrink-0">
+            <span className="hidden 2xl:inline max-w-[140px] truncate" title={result.strategyTitle}>
+              {result.strategyTitle}
+            </span>
+            <span className="hidden 2xl:inline text-[rgba(184,174,208,0.3)]" aria-hidden="true">·</span>
+            <span className={`hidden xl:inline font-semibold ${metrics.netProfit >= 0 ? 'text-[#FFE5B4]' : 'text-[#FF2A85]'}`}>
+              {metrics.finalEquity.toFixed(2)}
             </span>
             <div className="flex items-center gap-1 pl-1.5 border-l border-[rgba(184,174,208,0.2)]">
               <button
@@ -235,37 +239,37 @@ export function AnalyticsDock({
                 onClick={handleExportSummaryCsv}
                 data-testid="export-summary-csv-btn"
                 title="Download Strategy Summary (incl. Winning/Losing Trades & Max Streaks) as CSV"
-                className="btn-chrome-secondary flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer"
               >
                 <Download className="w-3 h-3 text-[#F2E9FF]" />
-                <span>Summary CSV</span>
+                <span className="hidden sm:inline">Summary</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportTradesCsv}
                 data-testid="export-trades-csv-btn"
                 title="Download full Trade Ledger as CSV"
-                className="btn-chrome-secondary flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
+                className="btn-chrome-secondary flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer"
               >
                 <Download className="w-3 h-3 text-[#D946EF]" />
-                <span>Trades CSV</span>
+                <span className="hidden sm:inline">Trades</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportSessionCsv}
                 data-testid="export-session-csv-btn"
                 title="Download 30m & 1m Session Stats as CSV"
-                className="btn-chrome-secondary flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
+                className="btn-chrome-secondary hidden md:flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer"
               >
                 <Download className="w-3 h-3 text-[#F2E9FF]" />
-                <span>30m CSV</span>
+                <span>30m</span>
               </button>
               <button
                 type="button"
                 onClick={handleExportFullJson}
                 data-testid="export-report-json-btn"
                 title="Download complete strategy report (metrics, equity, session stats, all trades) as JSON"
-                className="btn-chrome-secondary hidden md:flex items-center gap-1 px-2 py-0.5 rounded text-[10px] cursor-pointer"
+                className="btn-chrome-secondary hidden lg:flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer"
               >
                 <Download className="w-3 h-3 text-[#B8AED0]" />
                 <span>JSON</span>

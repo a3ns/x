@@ -609,3 +609,12 @@ input[type='time']::-webkit-calendar-picker-indicator {
   filter: invert(0.88) sepia(0.24) hue-rotate(250deg) brightness(1.1);
   cursor: pointer;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

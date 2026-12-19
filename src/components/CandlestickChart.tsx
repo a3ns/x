@@ -1299,7 +1299,7 @@ export function CandlestickChart({
       {/* Integrated Timeframe, Live Market Replay, Date + Time Jump & Focus Toolbar */}
       <div
         data-testid="chart-toolbar"
-        className="shrink-0 border-b border-[rgba(184,174,208,0.18)] bg-[#0D0A14]/65 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5"
+        className="shrink-0 border-b border-[rgba(184,174,208,0.18)] bg-[#0D0A14]/65 px-2 py-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1"
       >
         {/* Left: Timeframe Selector + Live Market Simulation & Bar Replay Controls */}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -1574,10 +1574,11 @@ export function CandlestickChart({
             onClick={onStartLiveAtDateTime}
             data-testid="live-at-date-btn"
             title={`Start Live Backtest directly from ${jumpDate || 'selected date'} at ${dailyTime || '00:00'} UTC`}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#D946EF]/12 border border-[#D946EF]/55 text-[11px] font-semibold text-[#FFE5B4] hover:bg-[#D946EF]/22 hover:text-[#F8F4FF] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#D946EF]/12 border border-[#D946EF]/55 text-[11px] font-semibold text-[#FFE5B4] hover:bg-[#D946EF]/22 hover:text-[#F8F4FF] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <Play className="w-2.5 h-2.5 fill-current" />
-            <span>Live @ Date &amp; Time</span>
+            <span className="hidden sm:inline">Live @ Time</span>
+            <span className="sm:hidden">Live</span>
           </button>
 
           <button
@@ -1619,7 +1620,7 @@ export function CandlestickChart({
         </div>
 
         {/* Right: Boxes, Fit, Fullscreen Focus Mode */}
-        <div className="flex items-center gap-1.5 ml-auto shrink-0">
+        <div className="flex items-center gap-1 ml-auto shrink-0">
           <button
             type="button"
             onClick={onToggleTpSlBoxes}

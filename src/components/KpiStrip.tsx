@@ -38,7 +38,7 @@ export function KpiStrip({ metrics }: KpiStripProps) {
     {
       label: 'Buy / Sell Trades',
       value: `${metrics.longTrades.toLocaleString()} / ${metrics.shortTrades.toLocaleString()}`,
-      sub: `B ${metrics.longWinRate.toFixed(0)}% · S ${metrics.shortWinRate.toFixed(0)}%`,
+      sub: `${metrics.longWinRate.toFixed(0)}% / ${metrics.shortWinRate.toFixed(0)}%`,
       color: 'text-[#F8F4FF]',
       icon: BarChart3,
       iconColor: 'text-[#9D4EDD]',
@@ -46,7 +46,7 @@ export function KpiStrip({ metrics }: KpiStripProps) {
     {
       label: 'Wins / Losses',
       value: `${metrics.winningTrades.toLocaleString()} / ${metrics.losingTrades.toLocaleString()}`,
-      sub: `Streak ${metrics.maxConsecutiveWins}W · ${metrics.maxConsecutiveLosses}L`,
+      sub: `${metrics.maxConsecutiveWins}W · ${metrics.maxConsecutiveLosses}L`,
       color: 'text-[#F8F4FF]',
       icon: BarChart3,
       iconColor: 'text-[#A79FB8]',
@@ -79,7 +79,7 @@ export function KpiStrip({ metrics }: KpiStripProps) {
         return (
           <div
             key={item.label}
-            className="chrome-glass void-kpi-card rounded-xl px-3 py-2 flex flex-col justify-between min-w-0 overflow-hidden"
+            className="chrome-glass void-kpi-card rounded-xl px-2.5 py-2 flex flex-col justify-between min-w-0 overflow-hidden"
           >
             {item.featured && (
               <ChromeSparkle
